@@ -7,7 +7,7 @@
 
 ## Labs
 
-### Lab 1 – Network Discovery Lab 1
+### Lab 1 – Network Discovery
 
 **Summary:**
 I disabled the firewall, then used `ipconfig`, `ping`, `tracert` and `nslookup` to discover my VM's network configuration and test connectivity to my local gateway and to Google.
