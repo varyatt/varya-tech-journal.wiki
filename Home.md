@@ -41,3 +41,25 @@ I did not run into any problems during this lab.
 
 **Q: How many IP addresses are assigned to champlain.edu?**
 - *A: 3 addresses.*
+
+### Lab 2-1 – Intro to Packet Tracer and Deploying/Pinging Devices
+
+**Summary:**
+In this lab, I was introduced to Packet Tracer, which I installed and used to deploy and cable 6 PCs and 2 switches, then configured static IPs on two of the PCs and tested connectivity between them with ping.
+
+**Commands Used / Useful for Future Reference:**
+- `ping [IP or hostname]` – tests connectivity
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
+
+**Questions+Answers:**
+**Q: How do you deploy workstations and switches in Packet Tracer?**
+- *A: You can find devices in the bottom-left toolbar (the top row of icons represents categories of devices, and the bottom row represents subcategories). Select the specific model, then click on the workspace to place it, or drag it to a specific location.*
+
+**Q: How do connect these devices with cables?**
+- *A: Click on the category that looks like a lightning bolt, labeled Connections. In the Device-Specific Selection Box, a series of cable types will appear; select the appropriate cable type. Now point at the center of the device and click on it - a pop-up menu will appear showing the cable connection types. Select the correct port, then click the second device and its port to complete the connection. The cable will now be connected, and two blinking link lights will appear: one green and one amber. After a while, the amber light will turn green.*
+
+**Q: How do you access the command-line terminal on a Packet Tracer PC?**
+- *A: Click the PC, go to the Desktop tab in the device configuration window, and click Command Prompt.*
+
