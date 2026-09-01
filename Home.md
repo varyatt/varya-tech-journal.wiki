@@ -45,7 +45,7 @@ I did not run into any problems during this lab.
 ### Lab 2-1 – Intro to Packet Tracer and Deploying/Pinging Devices
 
 **Summary:**
-In this lab, I was introduced to Packet Tracer, which I installed and used to deploy and cable 6 PCs and 2 switches, then configured static IPs on two of the PCs and tested connectivity between them with ping.
+In this lab, I was introduced to Packet Tracer, which I installed and used to deploy and cable 6 PCs and 2 switches, then configured static IPs on two of the PCs and tested connectivity between them with `ping`.
 
 **Commands Used / Useful for Future Reference:**
 - `ping [IP or hostname]` – tests connectivity
