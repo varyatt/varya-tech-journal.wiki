@@ -7,8 +7,6 @@
 
 ## Labs
 
-***
-
 ### Lab 1 – Network Discovery
 
 **Summary:**
