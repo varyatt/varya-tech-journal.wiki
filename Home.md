@@ -7,6 +7,8 @@
 
 ## Labs
 
+***
+
 ### Lab 1 – Network Discovery
 
 **Summary:**
@@ -41,6 +43,8 @@ I did not run into any problems during this lab.
 
 **Q: How many IP addresses are assigned to champlain.edu?**
 - *A: 3 addresses.*
+
+***
 
 ### Lab 2-1 – Intro to Packet Tracer and Deploying/Pinging Devices
 
