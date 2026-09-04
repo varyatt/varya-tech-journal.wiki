@@ -57,6 +57,7 @@ In this lab, I was introduced to Packet Tracer, which I installed and used to de
 I did not run into any problems during this lab.
 
 **Questions+Answers:**
+
 **Q: How do you deploy workstations and switches in Packet Tracer?**
 - *A: You can find devices in the bottom-left toolbar (the top row of icons represents categories of devices, and the bottom row represents subcategories). Select the specific model, then click on the workspace to place it, or drag it to a specific location.*
 
@@ -79,6 +80,7 @@ In this lab, I observed traffic in a simple LAN, pinged my default gateway and a
 I did not run into any problems during this lab.
 
 **Questions+Answers:**
+
 **Q: What is a MAC address and what are its components?**
 - *A: A MAC address is a unique 6-byte (48-bit) address assigned to a network interface card (NIC), used to identify devices on a local network (Layer 2). It is displayed as 12 hexadecimal digits (six pairs separated by colons, e.g. bc:24:11:4d:2c:f4). The first 6 hexadecimal digits indicate the vendor of the network interface, while the last 6 hexadecimal digits are unique numbers assigned by the vendor.*
 
