@@ -44,7 +44,8 @@ I did not run into any problems during this lab.
 
 ***
 
-### Lab 2-1 – Intro to Packet Tracer and Deploying/Pinging Devices
+### Lab 2
+## Part 1 – Intro to Packet Tracer and Deploying/Pinging Devices
 
 **Summary:**
 In this lab, I was introduced to Packet Tracer, which I installed and used to deploy and cable 6 PCs and 2 switches, then configured static IPs on two of the PCs and tested connectivity between them with `ping`.
@@ -64,4 +65,30 @@ I did not run into any problems during this lab.
 
 **Q: How do you access the command-line terminal on a Packet Tracer PC?**
 - *A: Click the PC, go to the Desktop tab in the device configuration window, and click Command Prompt.*
+
+## Part 2 - Observing LAN Activity
+
+**Summary:**
+In this lab, I observed traffic in a simple LAN, pinged my default gateway and an external website (www.timeslive.co.za) using Wireshark, and compared the source/destination MAC addresses in each capture.
+
+**Commands Used / Useful for Future Reference:**
+- `ip route show` – shows the routing table, including the default gateway IP
+- `ping [IP or hostname]` – tests connectivity 
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
+
+**Questions+Answers:**
+**Q: What is a MAC address and what are its components?**
+- *A: A MAC address is a unique 6-byte (48-bit) address assigned to a network interface card (NIC), used to identify devices on a local network (Layer 2). It is displayed as 12 hexadecimal digits (six pairs separated by colons, e.g. bc:24:11:4d:2c:f4). The first 6 hexadecimal digits indicate the vendor of the network interface, while the last 6 hexadecimal digits are unique numbers assigned by the vendor.*
+
+**Q: How to get a MAC address?**
+- *A: I used `ip route show` to find the default gateway's IP address, then pinged the gateway and inspected the captured packets in Wireshark. Inspecting the Ethernet layer showed me the Source MAC address and Destination MAC address.*
+
+**Q: What is Wireshark and how to use it?**
+- *A: Wireshark is a free, open-source network protocol analyzer and a popular tool for "capturing" network traffic, which captures traffic to and from the local host. It parses packet "headers" and displays the info in an organized way, and gives the opportunity to filter results to show specific sessions, protocols, hosts, etc.*
+
+**Q: How to find a protocol in Whireshark?**
+- *A: Type the protocol name in lowercase (e.g., icmp) into the Wireshark Display Filter bar at the top of Wireshark, then press Enter or click the arrow to apply it.*
+
 
