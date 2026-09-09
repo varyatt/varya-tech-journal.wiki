@@ -93,4 +93,21 @@ I did not run into any problems during this lab.
 **Q: How to find a protocol in Whireshark?**
 - *A: Type the protocol name in lowercase (e.g., icmp) into the Wireshark Display Filter bar at the top of Wireshark, then press Enter or click the arrow to apply it.*
 
+***
+
+### Lab 3
+
+## Part 1 - ARP Observation
+
+**Summary:**
+In this lab, I cleared my ARP cache and used Wireshark to capture and analyze the ARP requests/replies generated when pinging my default gateway, a neighbor's system, and Google's Public DNS server (8.8.8.8).
+
+**Commands Used / Useful for Future Reference:**
+- `arp -d` – clears the ARP cache
+- `sudo ip -s -s neigh flush all` – alternate way to flush the ARP cache if `arp -d` doesn't work
+- `arp -a` – displays the current ARP cache
+- `ping [IP or hostname]` – tests connectivity 
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
 
