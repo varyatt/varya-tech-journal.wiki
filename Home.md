@@ -114,7 +114,7 @@ I did not run into any problems during this lab.
 ## Part 2 - Exploring Broadcast Domains
 
 **Summary:**
-In this lab, I used Wireshark to capture ping traffic and identify source/destination MAC addresses as well as communication between my and partner`s computer.  
+In this lab, I used Wireshark to capture ping traffic and identify source/destination MAC addresses, as well as communication between my and partner`s computer.  
 
 **Commands Used / Useful for Future Reference:**
 - `ping [IP or hostname]` – tests connectivity 
