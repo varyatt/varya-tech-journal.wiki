@@ -121,3 +121,72 @@ In this lab, I used Wireshark to capture ping traffic and identify source/destin
 
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
+
+***
+
+### Lab 4
+
+## Part 1 -
+
+**Summary:**
+In this lab, I divided the network 192.168.1.0 /24 into 5 subnets that all use the same subnet mask, then found the new subnet mask, converted the network address and mask to binary, and calculated the network address, broadcast address, lowest/highest hosts for each subnet.
+
+**How to work out the subnet mask:**
+1. Find the largest subnet. Ireland and Skiff each need 30 hosts.
+2. Add 2 for the network and broadcast addresses: 30 + 2 = 32 addresses needed.
+3. Find the number of host bits: 2^5 = 32, so I need **5 host bits**.
+4. Subnet bits = 32 − 5 = 27, so the new prefix is **/27**.
+5. Write 27 ones followed by 5 zeros: `11111111.11111111.11111111.11100000`.
+6. Convert the last octet to decimal: 128 + 64 + 32 = 224, so the mask is **255.255.255.224**.
+
+The block size is 256 − 224 = 32, so the subnets start every 32 addresses (0, 32, 64, 96, 128). Every subnet uses this same mask!
+
+**Translation to binary:**
+- Network address 192.168.1.0 = `11000000.10101000.00000001.00000000`
+- New netmask 255.255.255.224 = `11111111.11111111.11111111.11100000`
+- Each octet is converted separately using the place values 128, 64, 32, 16, 8, 4, 2, 1 (for example 192 = 128 + 64 = 11000000).
+
+**Formulas used:**
+- Network address = first address of the block
+- Broadcast address = next network address − 1
+- Lowest host = network address + 1
+- Highest host = broadcast address − 1
+
+**Results:**
+
+| Subnet | Department | Network Address | Broadcast | Lowest Host | Highest Host |
+|---|---|---|---|---|---|
+| 1 | Ireland (30 hosts) | 192.168.1.0 | 192.168.1.31 | 192.168.1.1 | 192.168.1.30 |
+| 2 | Joyce (20 hosts) | 192.168.1.32 | 192.168.1.63 | 192.168.1.33 | 192.168.1.62 |
+| 3 | Skiff (30 hosts) | 192.168.1.64 | 192.168.1.95 | 192.168.1.65 | 192.168.1.94 |
+| 4 | Ireland to Skiff (2 hosts) | 192.168.1.96 | 192.168.1.127 | 192.168.1.97 | 192.168.1.126 |
+| 5 | Joyce to Skiff (2 hosts) | 192.168.1.128 | 192.168.1.159 | 192.168.1.129 | 192.168.1.158 |
+
+**Commands Used / Useful for Future Reference:**
+No commands were used in this part.
+
+**Problems / Troubleshooting:**
+At first I mixed up the network address and the lowest host address, and forgot that the broadcast address is the last address in the block.
+
+## Part 2 – Intro to Subnetting
+
+**Summary:**
+In this lab, I replaced the labels in the topology with PCs, connected each one to the correct switch, and configured static IP settings using the subnets from Part 1. Then, I tested connectivity between PCs by sending PDUs in Packet Tracer.
+
+**How I configured each PC:**
+1. Click the PC, then open the **Config** tab.
+2. In **Global Settings**, enter the **Default Gateway** under IPv4 (leave DNS Server blank).
+3. Select **FastEthernet0** on the left, choose **Static**, and enter the **IP Address** and **Subnet Mask**.
+
+**How to use PDUs:**
+1. Click the **Add Simple PDU** button (the closed envelope with a plus) in the right toolbar.
+2. Left-click the source device, then left-click the destination device.
+3. The result appears in the **PDU List Window** at the bottom right. The Last Status column shows **Successful** or **Failed**.
+4. To resend the same PDU, double-click the red button in the **Fire** column.
+5. The **Delete** button in the PDU List Window clears the list of PDUs in the current scenario.
+
+**Commands Used / Useful for Future Reference:**
+No commands were used in this part.
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
