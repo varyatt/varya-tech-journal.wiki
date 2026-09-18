@@ -126,7 +126,7 @@ I did not run into any problems during this lab.
 
 ### Lab 4
 
-## Part 1 -
+## Part 1 - Subnetting Charts
 
 **Summary:**
 In this lab, I divided the network 192.168.1.0 /24 into 5 subnets that all use the same subnet mask, then found the new subnet mask, converted the network address and mask to binary, and calculated the network address, broadcast address, lowest/highest hosts for each subnet.
