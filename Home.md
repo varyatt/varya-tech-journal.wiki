@@ -201,13 +201,13 @@ I did not run into any problems during this lab.
 In this lab, I built and configured a simple routed network in Packet Tracer. I configured three different subnets and assigned IP addresses, subnet masks, and default gateways to the router interfaces and PCs.
 
 **How I configured the router:**
-1.Open the router and go to the Physical tab.
-2.Turn the router off and add three PT-ROUTER-NM-1CFE modules to the available slots.
-3.Turn the router back on.
-4.Configure the three Fast Ethernet interfaces with IP addresses and subnet masks from the assigned subnets.
-5.Configure each PC with an IP address, subnet mask, and default gateway. The default gateway must be in the same network as the PC.
-6.Save the router configuration using Config → Save.
-7.Turn the router off and back on to verify that the interface IP addresses were saved.
+1. Open the router and go to the Physical tab.
+2. Turn the router off and add three PT-ROUTER-NM-1CFE modules to the available slots.
+3. Turn the router back on.
+4. Configure the three Fast Ethernet interfaces with IP addresses and subnet masks from the assigned subnets.
+5. Configure each PC with an IP address, subnet mask, and default gateway. The default gateway must be in the same network as the PC.
+6. Save the router configuration using Config → Save.
+7. Turn the router off and back on to verify that the interface IP addresses were saved.
 
 **Commands Used / Useful for Future Reference:**
 - `ping [IP or hostname]` – tests connectivity
