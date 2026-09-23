@@ -123,7 +123,7 @@ In this lab, I used Wireshark to capture ping traffic and identify source/destin
 
 **ARP (Address Resolution Protocol)** is used to map an IP address to a MAC address on a local network. Before a device can send an Ethernet frame, it must know the destination MAC address. If the MAC address is unknown, the device sends an ARP broadcast asking which device owns the target IP address.
 
-A **broadcast domain** is a group of devices that receive the same Layer 2 broadcasts. Switches forward broadcasts to all ports, while routers do not forward broadcasts between networks. Because of this, ARP broadcasts remain within the local LAN.
+A **broadcast domain** is a group of devices that receive the same Layer 2 broadcasts -> ARP broadcasts remain within the local LAN.
 
 ### Capturing and Analyzing Traffic with Wireshark
 
