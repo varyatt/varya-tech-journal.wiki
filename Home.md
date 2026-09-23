@@ -124,6 +124,113 @@ I did not run into any problems during this lab.
 
 ***
 
+## Networking Fundamentals Reference Notes
+
+### OSI Model
+
+**Purpose:**
+The OSI (Open Systems Interconnection) model is a seven-layer framework used to standardize network communications and ensure compatibility between different networking technologies.
+
+| Layer | Name | Function |
+|---------|---------|---------|
+| 7 | Application | Interfaces with user applications |
+| 6 | Presentation | Translation, compression, encryption |
+| 5 | Session | Establishes and manages sessions |
+| 4 | Transport | End-to-end delivery and reliability |
+| 3 | Network | Routing and logical addressing |
+| 2 | Data Link | MAC addressing and frame delivery |
+| 1 | Physical | Transmission of bits over media |
+
+**Useful Mnemonics:**
+- Top → Bottom: *All People Seem To Need Data Processing*
+- Bottom → Top: *Please Do Not Throw Sausage Pizza Away*
+
+### Network Topologies
+
+**Bus Topology**
+- All devices share a single cable.
+- Simple but vulnerable to cable failures.
+
+**Ring Topology**
+- Devices form a loop and communicate using a token.
+- Predictable access but less flexible.
+
+**Mesh Topology**
+- Every device connects directly to every other device.
+- Highly redundant but expensive.
+
+**Star Topology**
+- All devices connect to a central hub or switch.
+- Most common topology used today.
+
+**Star-Mesh Hybrid**
+- End devices connect in a star configuration while backbone devices are meshed.
+- Common in modern enterprise networks.
+
+### MAC Addresses
+
+**Purpose:**
+A MAC (Media Access Control) address is a unique Layer 2 identifier assigned to a network interface card.
+
+**Key Facts:**
+- 48 bits (6 bytes)
+- Written as 12 hexadecimal digits
+- First half identifies the vendor (OUI)
+- Second half is a unique device identifier
+- Broadcast MAC address: FF-FF-FF-FF-FF-FF
+
+**Role in Networking:**
+- Used for communication on the local network.
+- MAC addresses change at every hop while IP addresses remain constant end-to-end.
+
+### Hubs vs. Switches
+
+| Feature | Hub | Switch |
+|----------|----------|----------|
+| OSI Layer | Layer 1 | Layer 2 |
+| Traffic Handling | Sends traffic to all ports | Sends traffic only to the correct port |
+| Duplex | Half-duplex(can`t send and receive at the same time)| Full-duplex |
+| Address Table | None | CAM/MAC table |
+| Efficiency | Lower | Higher |
+
+### ARP (Address Resolution Protocol)
+
+**Purpose:**
+ARP maps IP addresses to MAC addresses on a local network.
+
+**Process:**
+1. A device knows the destination IP but not its MAC address.
+2. It sends an ARP broadcast.
+3. The destination device replies with its MAC address.
+4. Communication can then proceed using Ethernet frames.
+
+**ARP Cache**
+- Stores recently resolved IP-to-MAC mappings.
+- Reduces the need for repeated broadcasts.
+
+### Default Gateway
+
+**Purpose:**
+The default gateway is the router interface used when a destination is outside the local network.
+
+**Key Facts:**
+- Connects the LAN to other networks.
+- Used whenever the destination is not local.
+- Usually configured manually or provided through DHCP.
+
+### Broadcast Domains
+
+**Definition:**
+A broadcast domain is a group of devices that receive the same Layer 2 broadcasts.
+
+**Important Notes:**
+- Switches forward broadcasts.
+- Routers stop broadcasts.
+- ARP requests never cross router boundaries.
+- Large broadcast domains create unnecessary network traffic and are often segmented using routers and subnetting.
+
+***
+
 ### Lab 4
 
 ## Part 1 - Subnetting Charts
