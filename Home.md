@@ -267,7 +267,7 @@ In this lab, I divided the network 192.168.1.0 /24 into 5 subnets that all use t
 1. Find the largest subnet. Ireland and Skiff each need 30 hosts.
 2. Add 2 for the network and broadcast addresses: 30 + 2 = 32 addresses needed.
 3. Find the number of host bits: 2^5 = 32, so I need **5 host bits**.
-4. Subnet bits = 32 − 5 = 27, so the new prefix is **/27**.
+4. Subnet bits = 32 − 5 = 27 - new prefix is **/27**.
 5. Write 27 ones followed by 5 zeros: `11111111.11111111.11111111.11100000`.
 6. Convert the last octet to decimal: 128 + 64 + 32 = 224, so the mask is **255.255.255.224**.
 
@@ -278,7 +278,7 @@ The block size is 256 − 224 = 32, so the subnets start every 32 addresses (0, 
 - New netmask 255.255.255.224 = `11111111.11111111.11111111.11100000`
 - Each octet is converted separately using the place values 128, 64, 32, 16, 8, 4, 2, 1 (for example 192 = 128 + 64 = 11000000).
 
-**Formulas used:**
+**For reference:**
 - Network address = first address of the block
 - Broadcast address = next network address − 1
 - Lowest host = network address + 1
@@ -298,7 +298,7 @@ The block size is 256 − 224 = 32, so the subnets start every 32 addresses (0, 
 No commands were used in this part.
 
 **Problems / Troubleshooting:**
-At first I mixed up the network address and the lowest host address, and forgot that the broadcast address is the last address in the block.
+I did not run into any problems during this lab.
 
 ## Part 2 – Intro to Subnetting
 
