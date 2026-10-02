@@ -348,3 +348,14 @@ In this lab, I built and configured a simple routed network in Packet Tracer. I 
 
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
+
+***
+
+### Lab 6
+## Part 1 - VLSM
+
+**Summary:**
+In this lab, I used my VLSM chart to configure the starter Packet Tracer network. I assigned the first usable address of each subnet to the router interface (the gateway) and I configured the PCs with IPs. Then I tested connectivity with PDUs.
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
