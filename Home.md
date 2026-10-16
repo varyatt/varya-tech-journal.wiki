@@ -359,3 +359,106 @@ In this lab, I used my VLSM chart to configure the starter Packet Tracer network
 
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
+
+***
+
+### Lab 8
+
+## Part 1 - Static Routing Class Lab
+
+**Summary:**
+In this lab, I configured static routes on R1, R2 and R3 so packets could cross multiple routers to remote networks. Then I verified connectivity with `ping`, checked the routing tables with `show ip route`, and saved each router's configuration.
+
+**How to configure a static route:**
+1. Click the router and open the **CLI** tab.
+2. Type `enable` to enter privileged EXEC mode (`R1#`).
+3. Type `configure terminal` to enter global config mode (`R1(config)#`).
+4. Enter a route for every network the router is **not** directly connected to:
+   `ip route [destination network] [subnet mask] [next-hop IP]`
+   - **Destination network**: the remote network you want to reach (e.g. 192.168.30.0)
+   - **Subnet mask**: the mask of that network (e.g. 255.255.255.0)
+   - **Next-hop IP**: the IP of the neighboring router's interface that leads toward that network
+5. Type `end` to leave config mode.
+6. Check the routes with `show ip route`.
+7. Save the config by pressing "Save" on the config tab. `[OK]` means it saved.
+
+**Routes I configured:**
+
+R1(config)#ip route 192.168.30.0 255.255.255.0 10.10.20.2
+R1(config)#ip route 192.168.10.0 255.255.255.0 10.10.10.2
+
+R2(config)#ip route 192.168.10.0 255.255.255.0 10.10.20.1
+R2(config)#ip route 10.10.10.0 255.255.255.0 10.10.20.1
+R2(config)#ip route 192.168.20.0 255.255.255.0 10.10.20.1
+
+R3(config)#ip route 192.168.20.0 255.255.255.0 10.10.10.1
+R3(config)#ip route 192.168.30.0 255.255.255.0 10.10.10.1
+R3(config)#ip route 10.10.20.0 255.255.255.0 10.10.10.1
+
+
+**How to read `show ip route`:**
+- **C** – a network directly connected to one of the router's interfaces
+- **S** – a static route that was added manually
+- **[1/0]** – administrative distance (1 for static routes) / metric
+- **via [IP]** – the next-hop address the packet is sent to
+- **Gateway of last resort is not set** – there is no default route, so packets for unknown networks are dropped
+
+**Commands Used / Useful for Future Reference:**
+- `enable` – enters privileged EXEC mode
+- `configure terminal` – enters global configuration mode
+- `ip route [network] [mask] [next-hop]` – adds a static route
+- `end` – leaves configuration mode
+- `show ip route` – displays the router's routing table
+- `show ip interface brief` – shows each interface's IP address and status (up/down)
+- `ping [IP]` – tests connectivity
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
+
+## Part 2 - Static Routing on Edge Routers
+
+**Summary:**
+In this lab, I subnetted the network 154.103.16.0/21 into four subnets for a business with two sites (West and East), plus a /30 link between the routers. I built the network in Packet Tracer with 2960 switches, configured the router interfaces and PCs, and then added static routes on the West and East edge routers so the two networks could communicate.
+
+**Subnet Table:**
+
+| Name | Network Address | Subnet Mask | Lowest Usable IP | Highest Usable IP | IP for Default Router |
+|---|---|---|---|---|---|
+| SalesWest (300) | 154.103.16.0/23 | 255.255.254.0 | 154.103.16.1 | 154.103.17.254 | 154.103.16.1 |
+| FinanceWest (200) | 154.103.18.0/24 | 255.255.255.0 | 154.103.18.1 | 154.103.18.254 | 154.103.18.1 |
+| SalesEast (100) | 154.103.19.0/25 | 255.255.255.128 | 154.103.19.1 | 154.103.19.126 | 154.103.19.1 |
+| FinanceEast (50) | 154.103.19.128/26 | 255.255.255.192 | 154.103.19.129 | 154.103.19.190 | 154.103.19.129 |
+| EAST-WEST | 192.168.0.0/30 | 255.255.255.252 | 192.168.0.1 | 192.168.0.2 | N/A |
+
+**What happens when SalesWest1 pings SalesEast:**
+1. SalesWest1 (154.103.16.1) checks the IP of SalesEast(154.103.19.1) to see if it is on the same network using subnet masks; they are on different networks.
+2. Since SalesEast is on another network, SalesWest1 sends the ping to its default gateway.
+3. The West router looks up 154.103.19.0/25 in its routing table and finds a static route pointing to next hop 192.168.0.2.
+4. The West forwards the packet over the serial link to the East.
+5. The East sees that 154.103.19.0/25 is directly connected and delivers the packet to SalesEast.
+6. SalesEast sends a reply to 154.103.16.1 through its default gateway.
+7. The East finds a static route to 154.103.16.0/23 via 192.168.0.1 and sends the reply to the West.
+8. Once the West router delivers the reply to SalesWest1, the ping is successful!
+
+**Routes I configured:**
+
+West(config)#ip route 154.103.19.0 255.255.255.128 192.168.0.2
+West(config)#ip route 154.103.19.128 255.255.255.192 192.168.0.2
+
+East(config)#ip route 154.103.16.0 255.255.254.0 192.168.0.1
+East(config)#ip route 154.103.18.0 255.255.255.0 192.168.0.1
+
+
+**Key Points for Static Routing on Edge Routers:**
+- Each router only needs routes to the networks on the **other** site. Its own LANs and the EAST-WEST link are directly connected.
+- The next hop is always the other router's IP on the EAST-WEST link.
+- Routes are needed in **both directions**, or the ping replies can't come back.
+- The subnet mask in the route must match the remote network's mask exactly (/23 = 255.255.254.0).
+
+**Commands Used / Useful for Future Reference:**
+- `ip route [network] [mask] [next-hop]` – adds a static route
+- `show ip route` – checks the routing table
+- `ping [IP]` – tests connectivity between the sites
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
