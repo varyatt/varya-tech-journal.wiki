@@ -462,3 +462,37 @@ East(config)#ip route 154.103.18.0 255.255.255.0 192.168.0.1
 
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
+
+***
+
+### Lab 9
+
+## Part 1 - Packet Tracer - RIP Lab
+
+**Summary:**
+In this lab, I configured RIPv2 on three routers so they could automatically learn about each other's networks. I checked the routing tables, inspected RIP packets in Simulation mode, and saved and power-cycled each router.
+
+**How to configure RIPv2 on a Cisco router:**
+1. Click the router and open the **CLI** tab.
+2. Type `enable` and then `configure terminal`.
+3. Type `router rip` to enter router config mode.
+4. Type `version 2`.
+5. Type `network [network address]` for every network **directly connected** to the router.
+6. Check the routes with `show ip route`.
+
+**How to inspect RIP packets in Simulation mode:**
+1. Switch to **Simulation** mode.
+2. In **Event List Filters**, click **Show All/None**, then **Edit Filters** and select **RIP**.
+3. Click **Capture/Forward** until RIP packets appear in the Event List.
+4. Click the colored box in the **Type** column, then open **Inbound PDU Details**.
+5. Scroll down to the **RIP Route Packet** sections.
+
+**Commands Used / Useful for Future Reference:**
+- `router rip` – enables RIP and enters router config mode
+- `version 2` – sets RIP to version 2
+- `network [network address]` – advertises a directly connected network
+- `show ip route` – displays the routing table
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
+
