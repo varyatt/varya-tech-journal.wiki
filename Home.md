@@ -496,3 +496,42 @@ In this lab, I configured RIPv2 on three routers so they could automatically lea
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
 
+## Part 2 - OSPF Routing
+
+**Summary:**
+In this lab, I configured OSPFv2 on three routers so they could learn routes automatically. I checked OSPF neighbors, routing tables, and route costs, viewed the OSPF full details, and saved and power-cycled each router.
+
+**What is OSPF:**
+- OSPF (Open Shortest Path First) is a link-state dynamic routing protocol.
+- It chooses routes by **cost** (based on link speed), not by hop count like RIP.
+- Neighbors exchange LSAs (link-state advertisements) to build a map of the network (LSDB), then each router calculates the shortest path.
+- Updates are only sent when something changes in the network.
+- Each router has a **Router ID**, usually its highest interface IP.
+- **Area 0** is the backbone area, and all other areas must connect to it.
+
+**Wildcard Mask:**
+- The opposite of a subnet mask: 0 = must match, 1 = ignore.
+- To get the wildcard mask, subtract the subnet mask from 255.255.255.255.
+- Example: 255.255.255.0 → 0.0.0.255
+
+**How to configure OSPFv2 on a Cisco router:**
+1. Click the router and open the **CLI** tab.
+2. Type `enable` and then `configure terminal`.
+3. Type `router ospf [process ID]` (for example, `router ospf 1`).
+4. For every directly connected network, type `network [network address] [wildcard mask] area [area number]`.
+
+**How to read OSPF routes in `show ip route`:**
+- **O** – the route was learned through OSPF
+- **[110/x]** – 110 is the administrative distance of OSPF, x is the cost
+- **via [IP]** – the next-hop router
+
+**Commands Used / Useful for Future Reference:**
+- `router ospf [process ID]` – enables OSPF
+- `network [network] [wildcard] area [number]` – advertises a network in an area
+- `show ip ospf neighbor` – shows directly connected OSPF neighbors and their state.
+- `show ip route ospf` – shows only OSPF routes
+- `show ip ospf [process ID]` – shows the Router ID, number of areas, interfaces and LSAs
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
+
