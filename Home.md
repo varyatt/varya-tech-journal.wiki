@@ -535,3 +535,53 @@ In this lab, I configured OSPFv2 on three routers so they could learn routes aut
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
 
+***
+
+### Lab 10
+
+## Part 1 - Simple Routing Lab
+
+**Summary:**
+In this lab, I configured a simple routed network using a multilayer switch as the default gateway for three PCs on three different subnets. I tested connectivity, then used Simulation mode to watch how the MAC addresses change when a packet crosses the switch.
+
+**Questions+Answers:**
+
+**Q: How do you set the IP and subnet mask on different interfaces of a multilayer switch?**
+- *A: Each port on a multilayer switch is a separate interface, so each one needs its own IP address. To set it:*
+  1. *Click the multilayer switch and open the **Config** tab.*
+  2. *Under **INTERFACE** on the left, select the port (for example, **FastEthernet0/1**).*
+  3. *Make sure **Port Status** is checked **On**.*
+  4. *Enter the **IPv4 Address** and the **Subnet Mask** (for example, 255.255.255.0 for /24).*
+  5. *Repeat for each interface, giving each one its own IP. Each interface IP is the default gateway for the PC connected to it.*
+  6. *To keep the settings after a restart, go to **Settings** in the Config tab and click **Save**.*
+
+**Q: How do you enter simulation mode in Packet Tracer?**
+- *A: Click the **Simulation** button in the bottom-right corner of the Packet Tracer window (next to Realtime). The Simulation Panel opens on the right side.*
+
+**Q: How do you set which types of packets you want to see in Simulation Mode?**
+- *A: In the Simulation Panel, click **Show All/None** to clear all protocols, then click **Edit Filters**. In the **IPv4** tab, check the protocols you want to see (for example, **ICMP**). Only those will appear in the Event List.*
+
+**Commands Used / Useful for Future Reference:**
+- `ping [IP]` – tests connectivity
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
+
+## Part 2 - ARP Packet Tracer Lab
+
+**Summary:**
+In this lab, I built a small network with 4 PCs and a switch in Packet Tracer. I checked the PCs' MAC addresses and ARP tables before and after assigning IP addresses on the same network. Then I connected the PCs to the switch, tested connectivity with `ping`, and looked at the switch's MAC address table to see which MAC address was learned on which port.
+
+**How a switch learns MAC addresses:**
+- A switch starts with an empty MAC address table.
+- When a frame arrives on a port, the switch records the **source MAC** and the **port** it came from.
+- Entries are removed after about 5 minutes without traffic.
+
+**Commands Used / Useful for Future Reference:**
+- `arp -a` – displays the ARP table on a PC
+- `ping [IP]` – tests connectivity
+- `enable` – enters EXEC mode on the switch
+- `show mac-address-table` – shows the MAC addresses the switch has learned and their ports
+
+**Problems / Troubleshooting:**
+At first, the switch's MAC address table was empty. A switch only learns MAC addresses when traffic passes through it, and apparently entries expire after about 5 minutes. I pinged between all the PCs in Realtime mode and then immediately ran `show mac-address-table`, and all 4 entries appeared.
