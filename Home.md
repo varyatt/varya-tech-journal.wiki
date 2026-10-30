@@ -594,3 +594,32 @@ In this lab, I built a small network with 4 PCs and a switch in Packet Tracer. I
 
 **Problems / Troubleshooting:**
 At first, the switch's MAC address table was empty. A switch only learns MAC addresses when traffic passes through it, and apparently entries expire after about 5 minutes. I pinged between all the PCs in Realtime mode and then immediately ran `show mac-address-table`, and all 4 entries appeared.
+
+## Part 3 - Simple 2-Network Packet Tracer Lab
+
+**Summary:**
+In this lab, I built a simple network in Packet Tracer with two networks, Foster (192.168.3.0/24) and Skiff (192.168.1.0/24), connected by the CNCS router. I configured the router interfaces, the laptop, and the server, then tested connectivity with a ping. I used Simulation Mode to watch HTTP packets travel, and I practiced saving the router configurations.
+
+**How to use Simulation Mode:**
+1. Click **Simulation** (bottom right).
+2. Click **Edit Filters** and choose which protocols to show.
+3. Start some traffic, for example by opening the Web Browser on the laptop and going to the server's IP.
+4. Click **Capture/Forward** to move the packets one hop at a time.
+5. Click a packet in the Event List to open **PDU Information**. It shows the layers, including source/destination MAC and IP.
+
+**How to save a router configuration:**
+- Router → **Config** tab → **Settings** → **Save** (NVRAM)
+- If I don't save, the config is lost when the router reboots.
+
+**Commands Used / Useful for Future Reference:**
+- `ping [IP]` – tests connectivity
+
+**Packet Tracer Tips/Tricks:**
+- Use **Fast Forward Time** (bottom left) to get links green faster.
+- Use **Edit Filters** in Simulation Mode to hide extra traffic and only see what you need.
+- Click the **Port Status: On** box when setting up router interfaces, because they are off by default.
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
+
+***
