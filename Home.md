@@ -622,4 +622,33 @@ In this lab, I built a simple network in Packet Tracer with two networks, Foster
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
 
+## Part 4 - DHCP and Sniffing HTTP Traffic
+
+**Summary:**
+In this lab, I set up a DHCP pool on a router so the PCs could get IP addresses automatically. Then I added two sniffers between the router and the switch to capture ARP, ICMP, and HTTP traffic.
+
+**How to configure a DHCP pool on a Cisco router:**
+1. Router → **CLI** → `enable` → `configure terminal`
+2. `ip dhcp excluded-address 192.168.10.1` – excludes one IP (the gateway)
+3. `ip dhcp excluded-address 192.168.10.3 192.168.10.11` – excludes a range of IPs
+4. `ip dhcp pool Workstation_Network` – creates the pool
+5. `network 192.168.10.0 255.255.255.0` – sets the network
+6. `default-router 192.168.10.1` – sets the default gateway
+7. `exit`, then `show ip dhcp pool` to check it
+8. On each PC: **Desktop → IP Configuration → DHCP**
+
+**How to set up sniffers in Packet Tracer:**
+1. Add two sniffers from **End Devices → End Devices → Sniffer**.
+2. Connect the switch to one sniffer and the router to the other.
+3. Connect the two sniffers with a **copper cross-over** cable.
+4. Click **Edit Filter → Show All/None**, then select ARP, DHCP, ICMP, and HTTP.
+5. Click **Clear**, send traffic, and click packets to see their details.
+
+**Legitimate reasons a company may use a sniffer:**
+- **Troubleshooting** – finding out why the network is not working
+- **Security/Protection** – spotting suspicious traffic or attacks
+
+**Problems / Troubleshooting:**
+At first, no ARP packets showed up because the devices already had each other's MAC addresses saved. I fixed this by clearing the ARP cache with `arp -d` on the PCs and `clear arp-cache` on the router, then pinging again.
+
 ***
