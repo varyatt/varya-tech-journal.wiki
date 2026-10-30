@@ -351,11 +351,34 @@ I did not run into any problems during this lab.
 
 ***
 
+### Lab 7
+
+## Part 1 - Introduction to Traceroute
+
+**Summary:**
+In this lab, I used Wireshark to see how `tracert` finds the path of routers between my VM and 132.198.255.246 (one of Champlain's ISPs). I started a Wireshark capture, ran `tracert 132.198.255.246`, stopped the capture, and filtered the results with `icmp`. Then I analyzed the Echo Requests, the Time-to-live exceeded replies, and the final successful replies.
+
+**How traceroute works:**
+1. Every packet has a TTL (Time-to-Live) value, and each router it passes through lowers the TTL by 1.
+2. When the TTL reaches 0, the router drops the packet and sends back an ICMP **Time-to-live exceeded** message with its own IP.
+3. Traceroute sends its first Echo Requests with TTL 1, so the first router replies.
+4. Each new round of pings starts with a TTL one higher, so the packet gets one router farther before it expires.
+5. When the TTL is big enough to reach the destination, it sends a normal **Echo Reply**, and traceroute stops.
+
+**Commands Used / Useful for Future Reference:**
+- `tracert [IP]` – shows the path of routers to a destination (Windows)
+- `ping [IP]` – tests connectivity
+
+**Problems / Troubleshooting:**
+At first I counted 6 packets from 10.0.17.2. Then I noticed that 3 of them were Destination unreachable messages, not Time-to-live exceeded, so the correct count was 3.
+
+***
+
 ### Lab 6
 ## Part 1 - VLSM
 
 **Summary:**
-In this lab, I used my VLSM chart to configure the starter Packet Tracer network. I assigned the first usable address of each subnet to the router interface (the gateway) and I configured the PCs with IPs. Then I tested connectivity with PDUs.
+In this lab, I used my VLSM chart to configure the starter Packet Tracer network. I assigned the first usable address of each subnet to the router interface (the gateway) and configured the PCs with IPs. Then I tested connectivity with PDUs.
 
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
@@ -364,23 +387,19 @@ I did not run into any problems during this lab.
 
 ### Lab 8
 
-## Part 1 - Static Routing Class Lab
+## Part 1 - Packet Tracer: Static Routing
 
 **Summary:**
-In this lab, I configured static routes on R1, R2 and R3 so packets could cross multiple routers to remote networks. Then I verified connectivity with `ping`, checked the routing tables with `show ip route`, and saved each router's configuration.
+In this lab, I configured static routes on R1, R2, and R3 so packets could cross multiple routers to remote networks. Then I verified connectivity with `ping`, checked the routing tables with `show ip route`, and saved each router's configuration.
 
 **How to configure a static route:**
 1. Click the router and open the **CLI** tab.
 2. Type `enable` to enter privileged EXEC mode (`R1#`).
 3. Type `configure terminal` to enter global config mode (`R1(config)#`).
 4. Enter a route for every network the router is **not** directly connected to:
-   `ip route [destination network] [subnet mask] [next-hop IP]`
-   - **Destination network**: the remote network you want to reach (e.g. 192.168.30.0)
-   - **Subnet mask**: the mask of that network (e.g. 255.255.255.0)
-   - **Next-hop IP**: the IP of the neighboring router's interface that leads toward that network
-5. Type `end` to leave config mode.
-6. Check the routes with `show ip route`.
-7. Save the config by pressing "Save" on the config tab. `[OK]` means it saved.
+   `ip route [destination network] [subnet mask] [next-hop IP] -> neighboring router's interface.`
+5. Check the routes with `show ip route`.
+6. Save the config by pressing "Save" on the config tab. `[OK]` means it saved.
 
 **Routes I configured:**
 
@@ -401,24 +420,21 @@ R3(config)#ip route 10.10.20.0 255.255.255.0 10.10.10.1
 - **S** – a static route that was added manually
 - **[1/0]** – administrative distance (1 for static routes) / metric
 - **via [IP]** – the next-hop address the packet is sent to
-- **Gateway of last resort is not set** – there is no default route, so packets for unknown networks are dropped
 
 **Commands Used / Useful for Future Reference:**
 - `enable` – enters privileged EXEC mode
 - `configure terminal` – enters global configuration mode
 - `ip route [network] [mask] [next-hop]` – adds a static route
-- `end` – leaves configuration mode
 - `show ip route` – displays the router's routing table
-- `show ip interface brief` – shows each interface's IP address and status (up/down)
 - `ping [IP]` – tests connectivity
 
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
 
-## Part 2 - Static Routing on Edge Routers
+## Part 2 - Packet Tracer Static Routing Part II
 
 **Summary:**
-In this lab, I subnetted the network 154.103.16.0/21 into four subnets for a business with two sites (West and East), plus a /30 link between the routers. I built the network in Packet Tracer with 2960 switches, configured the router interfaces and PCs, and then added static routes on the West and East edge routers so the two networks could communicate.
+In this lab, I subnetted the network 154.103.16.0/21 into four subnets for a business with two sites (West and East), plus a /30 link between the routers. I built the network in Packet Tracer, configured the router interfaces and PCs, and then added static routes on the West and East edge routers so the two networks could communicate.
 
 **Subnet Table:**
 
@@ -447,13 +463,6 @@ West(config)#ip route 154.103.19.128 255.255.255.192 192.168.0.2
 
 East(config)#ip route 154.103.16.0 255.255.254.0 192.168.0.1
 East(config)#ip route 154.103.18.0 255.255.255.0 192.168.0.1
-
-
-**Key Points for Static Routing on Edge Routers:**
-- Each router only needs routes to the networks on the **other** site. Its own LANs and the EAST-WEST link are directly connected.
-- The next hop is always the other router's IP on the EAST-WEST link.
-- Routes are needed in **both directions**, or the ping replies can't come back.
-- The subnet mask in the route must match the remote network's mask exactly (/23 = 255.255.254.0).
 
 **Commands Used / Useful for Future Reference:**
 - `ip route [network] [mask] [next-hop]` – adds a static route
