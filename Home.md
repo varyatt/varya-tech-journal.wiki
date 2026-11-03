@@ -652,3 +652,40 @@ In this lab, I set up a DHCP pool on a router so the PCs could get IP addresses 
 At first, no ARP packets showed up because the devices already had each other's MAC addresses saved. I fixed this by clearing the ARP cache with `arp -d` on the PCs and `clear arp-cache` on the router, then pinging again.
 
 ***
+
+***
+
+### Lab 11
+
+## Part 1 - VLANs in Packet Tracer
+
+**Summary:**
+In this lab, I created VLANs on three switches, configured access ports for each VLAN, and configured trunk ports to connect the switches.
+
+**What is a VLAN:**
+- A VLAN (Virtual LAN) logically splits one physical switch into separate networks.
+- Each VLAN is its own broadcast domain and uses its own subnet.
+- PCs on different VLANs need a router to communicate.
+
+**How to create VLANs on a switch:**
+1. Click the switch and open the **Config** tab.
+2. Under **SWITCHING** on the left, click **VLAN Database**.
+3. Enter the **VLAN Number** and **VLAN Name**, then click **Add**.
+
+**How to configure an interface as an Access port:**
+1. In the switch **Config** tab, under **INTERFACE**, click the port (for example, **FastEthernet0/1**).
+2. Leave the mode set to **Access**.
+3. In the **VLAN** drop-down, choose the VLAN for that port.
+- An access port belongs to only **one** VLAN and connects to an end device (like a PC).
+
+**How to configure an interface as a Trunk port:**
+1. In the switch **Config** tab, under **INTERFACE**, click the port (for example, **GigabitEthernet0/1**).
+2. Change the mode from **Access** to **Trunk**.
+3. In the **VLAN** drop-down, check the VLANs the trunk should carry.
+- A trunk port carries traffic for **multiple** VLANs between switches.
+
+**Commands Used / Useful for Future Reference:**
+- `ping [IP]` – tests connectivity
+
+**Problems / Troubleshooting:**
+I did not run into any problems during this lab.
