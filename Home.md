@@ -701,6 +701,11 @@ I did not run into any problems during this lab.
 * Large broadcast domains waste bandwidth, so networks are split into subnets
 * A **router (default gateway)** is needed to move traffic **between** subnets
 
+**Example (Lab 3):**
+* Pinging my neighbor (same LAN) → my PC sends an **ARP broadcast**, and everyone on the LAN hears it
+* Pinging `8.8.8.8` (another network) → the frame goes to the **default gateway's MAC**, and the router forwards it
+* The ARP broadcast never crosses the router
+
 ### Switching Table vs. Routing Table
 
 | Feature | Switching (MAC/CAM) Table | Routing Table |
@@ -708,19 +713,25 @@ I did not run into any problems during this lab.
 | OSI Layer | Layer 2 | Layer 3 |
 | Maps | MAC address → port | Network → next hop / exit interface |
 | Built by | Learning source MACs | Connected, static, and dynamic routes |
-| Unknown destination | Floods all ports | Default route or drop |
+| Unknown destination | Floods all ports | Drops the packet (if no matching route) |
 | Command | `show mac-address-table` | `show ip route` |
 
+**Example:**
+* Switch (Lab 10): after pinging between 4 PCs, `show mac-address-table` showed each PC's MAC on its own port (e.g. a MAC learned on Fa0/1)
+* Router (Lab 8): `S 192.168.30.0/24 [1/0] via 10.10.20.2` → to reach network 192.168.30.0, send the packet to 10.10.20.2
+
 ### Contents of a Routing Table
-Example: `R 10.1.3.0/24 [120/2] via 10.1.2.2, 00:00:12, Gig0/1`
 * **Code** – `C` connected, `L` local, `S` static, `R` RIP, `O` OSPF
-* **Destination network/prefix** – `10.1.3.0/24`
+* **Destination network/prefix** – e.g. `192.168.30.0/24`
 * **[AD/metric]** – AD = trust (lower wins), metric = cost (lower wins)
 * **via** – next-hop IP
-* **Timer** – age of the route (dynamic only)
 * **Exit interface** – port the packet leaves through
-* **Gateway of last resort** – default route `0.0.0.0/0`
-* **Route choice:** longest prefix match → lowest AD → lowest metric
+
+**Example:**
+* `C 10.10.20.0/24 is directly connected, FastEthernet1/0` → network on the router's own port
+* `S 192.168.30.0/24 [1/0] via 10.10.20.2` → static route, AD 1
+* `R 192.168.30.0/24 [120/1] via 10.10.20.2` → RIP route, AD 120, 1 hop
+* `O 192.168.30.0/24 [110/2] via 10.10.20.2` → OSPF route, AD 110, cost 2
 
 ### Static vs. Dynamic Routing
 
@@ -729,31 +740,47 @@ Example: `R 10.1.3.0/24 [120/2] via 10.1.2.2, 00:00:12, Gig0/1`
 | Entered manually | Learned from other routers |
 | No failover | Reroutes automatically |
 | No overhead | Uses CPU/bandwidth |
-| Small/stub networks | Medium/large networks |
+| Small networks | Medium/large networks |
 
-**Static Routing Config Steps:**
-1. Configure interface IPs and turn them on
-2. List networks the router is **not** directly connected to
-3. Add a route for each: `ip route [network] [mask] [next-hop]`
-4. Add a default route if needed: `ip route 0.0.0.0 0.0.0.0 [next-hop]`
-5. Make sure the return path exists on the other routers
-6. Verify with `show ip route` and `ping`
+**How to configure router interfaces (Packet Tracer):**
+1. Click the router → **Config** tab
+2. Under **INTERFACE**, select the port (e.g. **FastEthernet0/0**)
+3. Check **Port Status: On**
+4. Enter the **IPv4 Address** and **Subnet Mask**
+5. Save: **Config → Settings → Save**
+
+**Static Routing Config Steps (Lab 8):**
+1. Router → **CLI** → `enable` → `configure terminal`
+2. List the networks the router is **not** directly connected to
+3. Add a route for each one: `ip route [network] [mask] [next-hop]`
+4. Make sure the other routers have routes back
+5. Verify with `show ip route` (look for **S**) and `ping`
+6. Save: **Config → Settings → Save**
+
+**Example (Lab 8):**
+* R1 is not connected to 192.168.30.0/24, and the next router toward it is 10.10.20.2
+* `R1(config)#ip route 192.168.30.0 255.255.255.0 10.10.20.2`
 
 **Benefits of Dynamic Routing:**
 * Discovers networks automatically
 * Reroutes around failures
 * Scales easily
 * Fewer manual errors
-* Picks the best path by metric
+
+**Example:** In Lab 8, R2 needed **3 static routes** typed by hand. In Lab 9, with RIP, each router only listed its **own** networks and learned the rest automatically.
 
 ### Routing Protocols as a Protocol
-* A set of rules routers use to share routes (message format, neighbors, algorithm)
-* RIP uses **UDP 520**; OSPF runs directly on IP as **protocol 89**
+* A set of rules routers use to share routes (message format, neighbors, best-path algorithm)
+* Both routers must use the same protocol (RIP ↔ RIP, OSPF ↔ OSPF)
 * **Routing protocol** (RIP, OSPF) shares routes; **routed protocol** (IP) carries the data
 
+**Example (Lab 9):** In Simulation mode with the **RIP** filter, the **Inbound PDU Details** showed a **RIP Route Packet**, the actual message routers use to share their routes.
+
 ### IGP vs. EGP
-* **IGP** – inside one autonomous system → RIP, OSPF, EIGRP, IS-IS
-* **EGP** – between autonomous systems (ISPs) → BGP
+* **IGP** – inside one organization (autonomous system) → RIP, OSPF
+* **EGP** – between organizations / ISPs → BGP
+
+**Example:** Routers inside Champlain's network would use an **IGP** like OSPF. Champlain connecting to its ISP (`132.198.255.246` from Lab 7) is between two organizations, so that link would use an **EGP** (BGP).
 
 ### Distance Vector vs. Link State
 
@@ -761,39 +788,54 @@ Example: `R 10.1.3.0/24 [120/2] via 10.1.2.2, 00:00:12, Gig0/1`
 |---|---|
 | Knows distance + direction only | Knows the full map (LSDB) |
 | Sends full table on a timer | Sends updates only on change |
-| Bellman-Ford ("routing by rumor") | Dijkstra SPF |
-| Slower, can loop | Fast convergence |
+| "Routing by rumor" | Each router calculates paths (Dijkstra SPF) |
+| Slower | Faster |
 | Example: RIP | Example: OSPF |
+
+**Example:** Path A = 2 hops over a slow link, Path B = 3 hops over fast links.
+* RIP picks **Path A** (fewer hops)
+* OSPF picks **Path B** (lower cost, so faster)
 
 ### RIPv2
 **How it works:**
 * Distance vector IGP
 * Metric = **hop count**, max 15 (**16 = unreachable**)
-* Full table every **30 s** to multicast `224.0.0.9`
-* Classless (supports VLSM), supports authentication
+* Sends its full table every **30 s**
+* Supports subnet masks (VLSM)
 * AD **120**, code **R**
 
-**How to configure:**
-1. `router rip`
-2. `version 2`
-3. `network [network]` for each directly connected network
-4. `no auto-summary`
-5. Verify with `show ip route` / `show ip protocols`
+**How to configure (Lab 9):**
+1. Router → **CLI** → `enable` → `configure terminal`
+2. `router rip`
+3. `version 2`
+4. `network [network address]` for every **directly connected** network
+5. Verify with `show ip route` (look for **R**)
+
+**Example:** A router connected to 192.168.10.0 and 10.10.10.0:
+* `Router(config)#router rip`
+* `Router(config-router)#version 2`
+* `Router(config-router)#network 192.168.10.0`
+* `Router(config-router)#network 10.10.10.0`
 
 ### OSPF
 **How it works:**
-* Link state IGP
-* **Hello** packets (`224.0.0.5`) find neighbors
-* Routers exchange **LSAs** → identical **LSDB** → each runs **Dijkstra SPF**
-* Metric = **cost** (reference bandwidth ÷ link bandwidth); faster link = lower cost
+* Link-state IGP
+* Routers send **Hello** packets to find neighbors
+* They exchange **LSAs** → every router gets the same map (**LSDB**) → each calculates the shortest path
+* Metric = **cost** (based on link speed); faster link = lower cost
 * **Area 0** = backbone; all areas connect to it
-* DR/BDR elected on Ethernet
+* **Wildcard mask** = 255.255.255.255 − subnet mask
 * AD **110**, code **O**
 
-**How to configure:**
-1. `router ospf [process ID]`
-2. `network [network] [wildcard mask] area [number]` for each connected network
-3. Verify with `show ip ospf neighbor` (state **FULL**) and `show ip route`
+**How to configure (Lab 9 Part 2):**
+1. Router → **CLI** → `enable` → `configure terminal`
+2. `router ospf [process ID]`
+3. `network [network] [wildcard mask] area [number]` for every connected network
+4. Verify with `show ip ospf neighbor` and `show ip route ospf`
+
+**Example:** Network 192.168.10.0 with mask 255.255.255.0 → wildcard 0.0.0.255:
+* `Router(config)#router ospf 1`
+* `Router(config-router)#network 192.168.10.0 0.0.0.255 area 0`
 
 ***
 
@@ -805,30 +847,67 @@ Example: `R 10.1.3.0/24 [120/2] via 10.1.2.2, 00:00:12, Gig0/1`
 **Benefits:**
 * Smaller broadcast domains → less traffic
 * Security by separating groups
-* Group users by role, not location
-* Fewer switches needed → lower cost
-* Easier troubleshooting
+* Group users by department, not location
+* Fewer switches needed
 
-**VLANs and Layer 3:**
-* PCs in different VLANs **need a router** to communicate (**inter-VLAN routing**)
-* **Router-on-a-stick** – one trunk to a router, a subinterface per VLAN
-* **Layer 3 switch** – SVIs act as each VLAN's default gateway
+**Example:** One switch with **VLAN 10 – Sales** and **VLAN 20 – HR**. A broadcast from a Sales PC only reaches other Sales PCs.
+
+**How to create VLANs (Lab 11):**
+1. Click the switch → **Config** tab
+2. Under **SWITCHING**, click **VLAN Database**
+3. Enter the **VLAN Number** and **VLAN Name** → click **Add**
+
+**Example:** VLAN Number `10`, Name `Sales` → **Add**; VLAN Number `20`, Name `HR` → **Add**
+
+### VLANs and Layer 3
+* PCs in different VLANs **cannot talk without a router** or a multilayer switch
+* Each VLAN needs its own subnet and its own default gateway
+
+**How to set a gateway IP on a multilayer switch (Lab 10):**
+1. Click the multilayer switch → **Config** tab
+2. Under **INTERFACE**, select the port (e.g. **FastEthernet0/1**)
+3. Check **Port Status: On**
+4. Enter the **IPv4 Address** and **Subnet Mask**
+5. Save: **Config → Settings → Save**
+
+**Example:**
+* Sales (VLAN 10) = `192.168.10.0/24`, gateway `192.168.10.1`
+* HR (VLAN 20) = `192.168.20.0/24`, gateway `192.168.20.1`
+* Sales PC → HR PC: the traffic goes to `192.168.10.1` first, then gets routed to HR
 
 ### Access vs. Trunk Ports
 
 | Access Port | Trunk Port |
 |---|---|
 | Carries **one** VLAN | Carries **many** VLANs |
-| Connects end devices (PCs, printers) | Connects switches/routers |
-| Frames untagged | Frames tagged with **802.1Q** |
-| `switchport mode access` | `switchport mode trunk` |
+| Connects end devices (PCs) | Connects switch to switch |
+
+**How to set an Access port (Lab 11):**
+1. Switch → **Config** → under **INTERFACE**, click the port (e.g. **FastEthernet0/1**)
+2. Leave the mode as **Access**
+3. Choose the VLAN in the **VLAN** drop-down
+
+**How to set a Trunk port (Lab 11):**
+1. Switch → **Config** → under **INTERFACE**, click the port (e.g. **GigabitEthernet0/1**)
+2. Change the mode to **Trunk**
+3. Check the VLANs the trunk should carry
+
+**Example:**
+* PC1 on **Fa0/1** → Access, **VLAN 10**
+* PC2 on **Fa0/2** → Access, **VLAN 20**
+* Switch1 **Gig0/1** ↔ Switch2 **Gig0/1** → Trunk, carrying **VLAN 10 and 20**
 
 **Commands Used / Useful for Future Reference:**
-* `show ip route` – displays the routing table
+* `enable` – enters privileged EXEC mode
+* `configure terminal` – enters global configuration mode
 * `ip route [network] [mask] [next-hop]` – adds a static route
-* `router rip` / `version 2` – enables RIPv2
-* `router ospf [id]` – enables OSPF
-* `show ip ospf neighbor` – shows OSPF neighbors
-* `switchport access vlan [#]` – assigns an access port to a VLAN
-* `show vlan brief` – lists VLANs and their ports
-* `show interfaces trunk` – shows trunk ports and allowed VLANs
+* `show ip route` – displays the routing table
+* `router rip` – enables RIP
+* `version 2` – sets RIP to version 2
+* `network [network address]` – advertises a connected network in RIP
+* `router ospf [process ID]` – enables OSPF
+* `network [network] [wildcard] area [number]` – advertises a network in OSPF
+* `show ip ospf neighbor` – shows OSPF neighbors and their state
+* `show ip route ospf` – shows only OSPF routes
+* `show mac-address-table` – shows MAC addresses the switch learned and their ports
+* `ping [IP]` – tests connectivity
