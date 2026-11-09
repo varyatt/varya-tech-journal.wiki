@@ -689,3 +689,146 @@ In this lab, I created VLANs on three switches, configured access ports for each
 
 **Problems / Troubleshooting:**
 I did not run into any problems during this lab.
+
+***
+
+## Routing & VLANs – Reference Notes
+
+### Broadcast Domains and the Need for Routing
+* **Broadcast domain** – all devices that receive the same Layer 2 broadcast (`FF-FF-FF-FF-FF-FF`)
+* **Switches** forward broadcasts → one big broadcast domain
+* **Routers** stop broadcasts → each router interface = its own broadcast domain (usually its own subnet)
+* Large broadcast domains waste bandwidth, so networks are split into subnets
+* A **router (default gateway)** is needed to move traffic **between** subnets
+
+### Switching Table vs. Routing Table
+
+| Feature | Switching (MAC/CAM) Table | Routing Table |
+|---|---|---|
+| OSI Layer | Layer 2 | Layer 3 |
+| Maps | MAC address → port | Network → next hop / exit interface |
+| Built by | Learning source MACs | Connected, static, and dynamic routes |
+| Unknown destination | Floods all ports | Default route or drop |
+| Command | `show mac-address-table` | `show ip route` |
+
+### Contents of a Routing Table
+Example: `R 10.1.3.0/24 [120/2] via 10.1.2.2, 00:00:12, Gig0/1`
+* **Code** – `C` connected, `L` local, `S` static, `R` RIP, `O` OSPF
+* **Destination network/prefix** – `10.1.3.0/24`
+* **[AD/metric]** – AD = trust (lower wins), metric = cost (lower wins)
+* **via** – next-hop IP
+* **Timer** – age of the route (dynamic only)
+* **Exit interface** – port the packet leaves through
+* **Gateway of last resort** – default route `0.0.0.0/0`
+* **Route choice:** longest prefix match → lowest AD → lowest metric
+
+### Static vs. Dynamic Routing
+
+| Static | Dynamic |
+|---|---|
+| Entered manually | Learned from other routers |
+| No failover | Reroutes automatically |
+| No overhead | Uses CPU/bandwidth |
+| Small/stub networks | Medium/large networks |
+
+**Static Routing Config Steps:**
+1. Configure interface IPs and turn them on
+2. List networks the router is **not** directly connected to
+3. Add a route for each: `ip route [network] [mask] [next-hop]`
+4. Add a default route if needed: `ip route 0.0.0.0 0.0.0.0 [next-hop]`
+5. Make sure the return path exists on the other routers
+6. Verify with `show ip route` and `ping`
+
+**Benefits of Dynamic Routing:**
+* Discovers networks automatically
+* Reroutes around failures
+* Scales easily
+* Fewer manual errors
+* Picks the best path by metric
+
+### Routing Protocols as a Protocol
+* A set of rules routers use to share routes (message format, neighbors, algorithm)
+* RIP uses **UDP 520**; OSPF runs directly on IP as **protocol 89**
+* **Routing protocol** (RIP, OSPF) shares routes; **routed protocol** (IP) carries the data
+
+### IGP vs. EGP
+* **IGP** – inside one autonomous system → RIP, OSPF, EIGRP, IS-IS
+* **EGP** – between autonomous systems (ISPs) → BGP
+
+### Distance Vector vs. Link State
+
+| Distance Vector | Link State |
+|---|---|
+| Knows distance + direction only | Knows the full map (LSDB) |
+| Sends full table on a timer | Sends updates only on change |
+| Bellman-Ford ("routing by rumor") | Dijkstra SPF |
+| Slower, can loop | Fast convergence |
+| Example: RIP | Example: OSPF |
+
+### RIPv2
+**How it works:**
+* Distance vector IGP
+* Metric = **hop count**, max 15 (**16 = unreachable**)
+* Full table every **30 s** to multicast `224.0.0.9`
+* Classless (supports VLSM), supports authentication
+* AD **120**, code **R**
+
+**How to configure:**
+1. `router rip`
+2. `version 2`
+3. `network [network]` for each directly connected network
+4. `no auto-summary`
+5. Verify with `show ip route` / `show ip protocols`
+
+### OSPF
+**How it works:**
+* Link state IGP
+* **Hello** packets (`224.0.0.5`) find neighbors
+* Routers exchange **LSAs** → identical **LSDB** → each runs **Dijkstra SPF**
+* Metric = **cost** (reference bandwidth ÷ link bandwidth); faster link = lower cost
+* **Area 0** = backbone; all areas connect to it
+* DR/BDR elected on Ethernet
+* AD **110**, code **O**
+
+**How to configure:**
+1. `router ospf [process ID]`
+2. `network [network] [wildcard mask] area [number]` for each connected network
+3. Verify with `show ip ospf neighbor` (state **FULL**) and `show ip route`
+
+***
+
+### VLANs
+**Definition:**
+* A **VLAN** logically splits one physical switch into separate networks
+* Each VLAN = its own **broadcast domain** and its own **subnet**
+
+**Benefits:**
+* Smaller broadcast domains → less traffic
+* Security by separating groups
+* Group users by role, not location
+* Fewer switches needed → lower cost
+* Easier troubleshooting
+
+**VLANs and Layer 3:**
+* PCs in different VLANs **need a router** to communicate (**inter-VLAN routing**)
+* **Router-on-a-stick** – one trunk to a router, a subinterface per VLAN
+* **Layer 3 switch** – SVIs act as each VLAN's default gateway
+
+### Access vs. Trunk Ports
+
+| Access Port | Trunk Port |
+|---|---|
+| Carries **one** VLAN | Carries **many** VLANs |
+| Connects end devices (PCs, printers) | Connects switches/routers |
+| Frames untagged | Frames tagged with **802.1Q** |
+| `switchport mode access` | `switchport mode trunk` |
+
+**Commands Used / Useful for Future Reference:**
+* `show ip route` – displays the routing table
+* `ip route [network] [mask] [next-hop]` – adds a static route
+* `router rip` / `version 2` – enables RIPv2
+* `router ospf [id]` – enables OSPF
+* `show ip ospf neighbor` – shows OSPF neighbors
+* `switchport access vlan [#]` – assigns an access port to a VLAN
+* `show vlan brief` – lists VLANs and their ports
+* `show interfaces trunk` – shows trunk ports and allowed VLANs
