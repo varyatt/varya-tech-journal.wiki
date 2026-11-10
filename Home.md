@@ -911,3 +911,73 @@ I did not run into any problems during this lab.
 * `show ip route ospf` – shows only OSPF routes
 * `show mac-address-table` – shows MAC addresses the switch learned and their ports
 * `ping [IP]` – tests connectivity
+
+***
+
+### Lab 12
+
+## Part 1 - Building a WLAN in Packet Tracer
+
+**Summary:**
+In this lab, I built a simple and secure wireless LAN in Packet Tracer. I configured a wireless router with WPA2 security and DHCP, connected three laptops to the WLAN, and connected the network to a web server through a wired router.
+
+**Key Terms:**
+- **SSID** – the name of the wireless network
+- **SSID Broadcast** – when disabled, the network is hidden and clients must enter the SSID manually
+- **WPA2 Personal** – wireless security that uses a passphrase for authentication
+- **DHCP** – automatically assigns IP addresses to devices that connect
+- **192.168.0.0/24** – a private network range that can't be routed on the Internet
+
+**How to configure the Internet connection on the Wireless Router:**
+1. Click the **Wireless Router** and open the **GUI** tab.
+2. Under **Internet Setup**, set **Internet Connection type** to **Static IP**.
+3. Enter the **Internet IP Address**, **Subnet Mask**, and **Default Gateway**.
+
+**How to configure the network setup and DHCP:**
+1. Scroll down to **Network Setup**.
+2. Set the **Router IP** and **Subnet Mask**.
+3. Set **DHCP Server** to **Enabled**.
+4. Scroll to the bottom and click **Save Settings**.
+
+**How to configure wireless access:**
+1. At the top, click **Wireless**.
+2. Set **Network Mode** to **Wireless-N Only**.
+3. Enter a name for the network in **Network Name (SSID)**.
+4. Set **SSID Broadcast** to **Disabled**.
+5. Click **Save Settings**.
+
+**How to enable WPA2 security:**
+1. Click **Wireless Security**.
+2. Change **Security Mode** from **Disabled** to **WPA2 Personal**.
+3. Enter a **Passphrase**.
+4. Scroll to the bottom and click **Save Settings**.
+
+**How to connect a laptop to the WLAN:**
+1. Click the laptop and go to **Desktop → PC Wireless**.
+2. Click the **Profiles** tab, then **New**, and name the profile **Wireless Access**.
+3. Click **Advanced Setup**, leave **Infrastructure Mode**, enter the SSID in **Wireless Network Name**, and click **Next**.
+4. Choose **Obtain network settings automatically (DHCP)** and click **Next**.
+5. Choose **WPA2-Personal** and click **Next**.
+6. Enter the passphrase and click **Next**.
+7. Click **Save**, then **Connect to Network**.
+8. Check **Link Information → More Information** to see the IP address.
+
+**How to configure the wired Router:**
+1. Click the **Router** and open the **Config** tab.
+2. Under **INTERFACE**, click **FastEthernet0/0**, check **Port Status: On**, and enter first **IP / Subnet Mask**.
+3. Click **FastEthernet0/1**, check **Port Status: On**, and enter second **IP / Subnet Mask**.
+4. Go to **Settings** and click **Save**.
+
+**How to connect the devices:**
+1. Router **Fa0/0** to the Wireless Router's **Internet** port with a **Copper Cross-Over** cable.
+2. Router **Fa0/1** to the Web Server's **FastEthernet0** with a **Copper Cross-Over** cable.
+
+**How to access the Web Server from a laptop:**
+1. Click the laptop and go to **Desktop → Web Browser**.
+2. Type the server's IP address in the URL bar and click **Go**.
+
+**Problems / Troubleshooting:**
+At first, the cable between the wired router and the wireless router showed red. I fixed it with these steps:
+1. Checked that the cable was plugged into the correct ports.
+2. Opened the Router's **Config** tab and checked **Port Status: On**.
+3. Clicked **Fast Forward Time** until the link turned green.
