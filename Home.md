@@ -694,148 +694,262 @@ I did not run into any problems during this lab.
 
 ## Routing & VLANs – Reference Notes
 
+## Routing 
+
 ### Broadcast Domains and the Need for Routing
 * **Broadcast domain** – all devices that receive the same Layer 2 broadcast (`FF-FF-FF-FF-FF-FF`)
 * **Switches** forward broadcasts → one big broadcast domain
-* **Routers** stop broadcasts → each router interface = its own broadcast domain (usually its own subnet)
-* Large broadcast domains waste bandwidth, so networks are split into subnets
-* A **router (default gateway)** is needed to move traffic **between** subnets
+* **Routers** stop broadcasts → each router interface = its own broadcast domain (its own subnet / NET)
+* **Flat network** – LANs connected only at Layer 2 (switches), so they share **one** broadcast domain → slow, avoid it
+* **Routed (Layer 3) network** – routers / Layer 3 switches connect LANs, isolate broadcast domains, and let hosts on different LANs exchange data
+* No routers = no post offices → one zip code for everyone, and ARP broadcasts reach every system
 
-**Example (Lab 3):**
-* Pinging my neighbor (same LAN) → my PC sends an **ARP broadcast**, and everyone on the LAN hears it
-* Pinging `8.8.8.8` (another network) → the frame goes to the **default gateway's MAC**, and the router forwards it
-* The ARP broadcast never crosses the router
+**How a host decides: local or gateway?**
+* The host **ANDs** the subnet mask with the destination IP to get the destination network
+* Same network → deliver inside the LAN
+* Different network → send to the **default gateway**
+* The default gateway **must be in the same subnet** as the host
+
+**Example:** Host `10.10.20.2 /24`
+* To `10.10.20.3` → network `10.10.20.0` = same → stays in the LAN
+* To `10.10.1.1` → network `10.10.1.0` = different → sent to the default gateway
+
+**How a packet travels:**
+1. The router reads the **destination IP** (Layer 3 header)
+2. It checks its routing table and picks the **next hop** (IP of the next router)
+3. It forwards the packet hop by hop. The router doesn't need to know the whole path, only the next router.
+4. At the last router (destination directly connected), it sends an **ARP request** for the host's MAC
+5. **Routing happens at Layer 3; final delivery happens at Layer 2**
 
 ### Switching Table vs. Routing Table
 
 | Feature | Switching (MAC/CAM) Table | Routing Table |
 |---|---|---|
 | OSI Layer | Layer 2 | Layer 3 |
-| Maps | MAC address → port | Network → next hop / exit interface |
-| Built by | Learning source MACs | Connected, static, and dynamic routes |
-| Unknown destination | Floods all ports | Drops the packet (if no matching route) |
+| Looks at | MAC address in the frame | Net ID of the destination IP |
+| Maps | MAC address → port | Network → next hop / interface |
+| Built by | Learning source MACs | Connected, static, dynamic routes |
+| Unknown destination | Floods all ports | Default route, or drops the packet |
 | Command | `show mac-address-table` | `show ip route` |
 
-**Example:**
-* Switch (Lab 10): after pinging between 4 PCs, `show mac-address-table` showed each PC's MAC on its own port (e.g. a MAC learned on Fa0/1)
-* Router (Lab 8): `S 192.168.30.0/24 [1/0] via 10.10.20.2` → to reach network 192.168.30.0, send the packet to 10.10.20.2
-
 ### Contents of a Routing Table
-* **Code** – `C` connected, `L` local, `S` static, `R` RIP, `O` OSPF
-* **Destination network/prefix** – e.g. `192.168.30.0/24`
+**Minimum:**
+* **Network address** – e.g. `192.168.30.0`
+* **Subnet mask** – how many bits are in the Net ID
+* **Next hop** – IP of a neighboring router
+* **Interface** – the router's own port the packet leaves through
+
+**May also have:**
+* **Code** – `C` connected, `L` local, `S` static, `R` RIP, `O` OSPF, `D` EIGRP
 * **[AD/metric]** – AD = trust (lower wins), metric = cost (lower wins)
-* **via** – next-hop IP
-* **Exit interface** – port the packet leaves through
+* Distance (hops) and preference if there are multiple routes to the same network
 
-**Example:**
-* `C 10.10.20.0/24 is directly connected, FastEthernet1/0` → network on the router's own port
-* `S 192.168.30.0/24 [1/0] via 10.10.20.2` → static route, AD 1
-* `R 192.168.30.0/24 [120/1] via 10.10.20.2` → RIP route, AD 120, 1 hop
-* `O 192.168.30.0/24 [110/2] via 10.10.20.2` → OSPF route, AD 110, cost 2
+**Example (Lab 8):** `S 192.168.30.0/24 [1/0] via 10.10.20.2` → static route, AD 1, next hop 10.10.20.2
 
-### Static vs. Dynamic Routing
+**Administrative Distance:**
 
-| Static | Dynamic |
+| Source | AD |
 |---|---|
-| Entered manually | Learned from other routers |
-| No failover | Reroutes automatically |
-| No overhead | Uses CPU/bandwidth |
-| Small networks | Medium/large networks |
+| Connected | 0 |
+| Static | 1 |
+| EIGRP | 90 |
+| OSPF | 110 |
+| RIP | 120 |
 
-**How to configure router interfaces (Packet Tracer):**
-1. Click the router → **Config** tab
-2. Under **INTERFACE**, select the port (e.g. **FastEthernet0/0**)
-3. Check **Port Status: On**
-4. Enter the **IPv4 Address** and **Subnet Mask**
-5. Save: **Config → Settings → Save**
+**Example:** The same network is learned by OSPF (110) and RIP (120) → the router uses **OSPF**
+
+### Default Route / Gateway of Last Resort
+* Used when the destination network is **not** in the routing table
+* Command: `ip route 0.0.0.0 0.0.0.0 [next-hop]`
+* Commonly sends all Internet traffic to the **ISP**, so Champlain's routers only need to know Champlain's internal networks
+* `Gateway of last resort is not set` → the router **drops** packets for unknown networks
+* On a PC, the **default gateway** is a static default route
+
+### How Routing Tables Are Built
+* **Direct connection** – added automatically (`C`)
+* **Static** – typed in by the admin
+* **Dynamic** – learned from neighbor routers via a routing protocol
+
+### Static Routing
+* Manually entered routes
+* The admin basically **becomes the routing protocol**
+* **Routing is bidirectional** → a route back must be configured on the other router
+* The next-hop IP must be on a network **shared** by the two routers
+* Each static route can use a different mask (**VLSM**)
+* Good for small networks, a single path, or the default route to the ISP
+* Doesn't scale: many entries, and old routes must be deleted by hand when paths change
 
 **Static Routing Config Steps (Lab 8):**
 1. Router → **CLI** → `enable` → `configure terminal`
 2. List the networks the router is **not** directly connected to
-3. Add a route for each one: `ip route [network] [mask] [next-hop]`
-4. Make sure the other routers have routes back
+3. `ip route [network] [mask] [next-hop]` for each one
+4. Add routes back on the other routers
 5. Verify with `show ip route` (look for **S**) and `ping`
 6. Save: **Config → Settings → Save**
 
-**Example (Lab 8):**
-* R1 is not connected to 192.168.30.0/24, and the next router toward it is 10.10.20.2
-* `R1(config)#ip route 192.168.30.0 255.255.255.0 10.10.20.2`
+**Example (Lab 8):** `R1(config)#ip route 192.168.30.0 255.255.255.0 10.10.20.2`
 
-**Benefits of Dynamic Routing:**
+### Dynamic Routing
+* Routers update their tables automatically using info from neighbor routers
+
+**A dynamic protocol decides:**
+* What info is exchanged
+* When updates are sent
+* How to react to network changes
+* How to choose the best route
+
+**Key terms:**
+* **Path determination** – how the best route is chosen
+* **Metric** – a number used to rank routes; **smaller = better**
+* **Convergence** – when all routers have a clear, agreed view of the routes
+* **Load balancing** – using multiple paths to spread traffic
+
+**Common metrics:** hop count, bandwidth, cost, delay, reliability, load, ticks (~55 ms), latency
+
+**Benefits:**
 * Discovers networks automatically
 * Reroutes around failures
 * Scales easily
 * Fewer manual errors
 
-**Example:** In Lab 8, R2 needed **3 static routes** typed by hand. In Lab 9, with RIP, each router only listed its **own** networks and learned the rest automatically.
+**Example:** In Lab 8, R2 needed 3 routes typed by hand. In Lab 9 with RIP, each router listed only its **own** networks.
 
 ### Routing Protocols as a Protocol
-* A set of rules routers use to share routes (message format, neighbors, best-path algorithm)
-* Both routers must use the same protocol (RIP ↔ RIP, OSPF ↔ OSPF)
-* **Routing protocol** (RIP, OSPF) shares routes; **routed protocol** (IP) carries the data
-
-**Example (Lab 9):** In Simulation mode with the **RIP** filter, the **Inbound PDU Details** showed a **RIP Route Packet**, the actual message routers use to share their routes.
+* Routers use the protocol to send packets to each other about networks and how to reach them
+* They use that info to build their routing tables
+* **Example (Lab 9):** Simulation mode with the **RIP** filter showed a **RIP Route Packet** in the PDU details
 
 ### IGP vs. EGP
-* **IGP** – inside one organization (autonomous system) → RIP, OSPF
-* **EGP** – between organizations / ISPs → BGP
-
-**Example:** Routers inside Champlain's network would use an **IGP** like OSPF. Champlain connecting to its ISP (`132.198.255.246` from Lab 7) is between two organizations, so that link would use an **EGP** (BGP).
+* **IGP** – inside one organization → RIPv2, OSPF, IS-IS, EIGRP
+* **EGP** – between organizations / ISPs → **BGP**
+* **Why EGP:** scaling with hierarchy, limiting the scope of failures, defining administrative boundaries, policy (controlling which networks are reachable), connecting multiple IGPs
 
 ### Distance Vector vs. Link State
 
 | Distance Vector | Link State |
 |---|---|
-| Knows distance + direction only | Knows the full map (LSDB) |
-| Sends full table on a timer | Sends updates only on change |
-| "Routing by rumor" | Each router calculates paths (Dijkstra SPF) |
-| Slower | Faster |
-| Example: RIP | Example: OSPF |
+| Sends the **entire table** periodically (30–60 s) | Sends **LSAs only on change** + small Hellos |
+| Knows distance + direction only | Knows the full map |
+| Metric: hops | Advanced metrics (bandwidth/cost) |
+| Easy to configure | More complex, more CPU |
+| Noisy, slow convergence | Fast convergence, low bandwidth |
+| Small networks | Large networks |
+| RIP | OSPF, IS-IS |
 
-**Example:** Path A = 2 hops over a slow link, Path B = 3 hops over fast links.
-* RIP picks **Path A** (fewer hops)
-* OSPF picks **Path B** (lower cost, so faster)
+* **Routing loop** – a packet is forwarded back to the router that sent it and bounces between them
+* Directly connected networks have hop count **0**
 
-### RIPv2
+### RIP / RIPv2
 **How it works:**
-* Distance vector IGP
-* Metric = **hop count**, max 15 (**16 = unreachable**)
-* Sends its full table every **30 s**
-* Supports subnet masks (VLSM)
+* Distance vector IGP, open standard
+* Metric = **hop count**, max **15** (16 = unreachable)
+* Full table every **30 s** → slow convergence
+* Ignores bandwidth, so it can pick a slow path with fewer hops
 * AD **120**, code **R**
 
-**How to configure (Lab 9):**
-1. Router → **CLI** → `enable` → `configure terminal`
-2. `router rip`
-3. `version 2`
-4. `network [network address]` for every **directly connected** network
-5. Verify with `show ip route` (look for **R**)
+| RIPv1 | RIPv2 |
+|---|---|
+| Classful (no VLSM/CIDR) | Supports VLSM/CIDR |
+| No authentication | Authentication |
+| Broadcasts | Multicasts |
+| Default if no version is set | Needs `version 2` |
 
-**Example:** A router connected to 192.168.10.0 and 10.10.10.0:
-* `Router(config)#router rip`
-* `Router(config-router)#version 2`
-* `Router(config-router)#network 192.168.10.0`
-* `Router(config-router)#network 10.10.10.0`
+* Both still have the 15-hop limit and hop-count-only metric
+* RIPv1 needs **contiguous** networks (same class network address)
+* **Example:** if LAN C is changed to `/25`, RIPv1 stops advertising it; RIPv2 shows `R 10.10.1.128/25`
+
+**How to configure (Lab 9):**
+1. `router rip`
+2. `version 2`
+3. `network [network]` for every directly connected network
+4. Verify with `show ip route` (look for **R**)
+
+**Example:**
+* `R1(config)#router rip`
+* `R1(config-router)#version 2`
+* `R1(config-router)#network 192.168.3.0`
+* `R1(config-router)#network 192.168.1.0`
 
 ### OSPF
 **How it works:**
-* Link-state IGP
-* Routers send **Hello** packets to find neighbors
-* They exchange **LSAs** → every router gets the same map (**LSDB**) → each calculates the shortest path
-* Metric = **cost** (based on link speed); faster link = lower cost
-* **Area 0** = backbone; all areas connect to it
-* **Wildcard mask** = 255.255.255.255 − subnet mask
+* Link state IGP, open standard (IETF)
+* **Hello** packets check that neighbors and links are alive; no reply = link or router is down
+* After the first flood of **LSAs**, updates are sent only on change
+* Each router uses **Dijkstra (SPF)** to calculate the best routes
+* Metric = **cost** (based on bandwidth)
 * AD **110**, code **O**
 
-**How to configure (Lab 9 Part 2):**
-1. Router → **CLI** → `enable` → `configure terminal`
-2. `router ospf [process ID]`
-3. `network [network] [wildcard mask] area [number]` for every connected network
-4. Verify with `show ip ospf neighbor` and `show ip route ospf`
+**Areas:**
+* Split a large network into smaller ones → fewer route calculations
+* **Area 0** = backbone; all areas connect to it; area 0 **cannot be split**
+* Area numbers range 0 to 4,294,967,295 and can be written like an IP (`0.0.0.0`)
 
-**Example:** Network 192.168.10.0 with mask 255.255.255.0 → wildcard 0.0.0.255:
-* `Router(config)#router ospf 1`
-* `Router(config-router)#network 192.168.10.0 0.0.0.255 area 0`
+| Advantages | Disadvantages |
+|---|---|
+| Open standard (any vendor) | Can be complicated |
+| Fast convergence | CPU intensive |
+| Low bandwidth use | **Route flapping** (a link going up/down → too many LSAs) |
+| Supports VLSM (e.g. `/30` for router-to-router links) | |
+| Areas limit calculations | |
+
+**Wildcard Mask:**
+* Inverse of the subnet mask: **0 = must match**, **255 = don't care**
+* Shortcut: 255.255.255.255 − subnet mask
+* `0.0.0.255` → the whole /24 network
+* `0.0.0.0` → only that exact interface IP
+* `0.255.255.255` → every `10.x.x.x` address
+
+**How to configure (Lab 9 Part 2):**
+1. `router ospf [process ID]`
+2. `network [network] [wildcard] area [number]`
+3. Verify with `show ip ospf neighbor` and `show ip route ospf`
+
+**Examples:**
+* `Router(config-router)#network 192.168.10.0 0.0.0.255 area 0` → whole network
+* `Router(config-router)#network 10.10.20.250 0.0.0.0 area 0` → one interface
+* `Router(config-router)#network 10.0.0.0 0.255.255.255 area 0` → all 10.x interfaces in one line
+
+### IS-IS (Textbook only)
+* Link state protocol like OSPF (Dijkstra, Hellos, VLSM, areas)
+* Used mostly in **service provider** networks
+* Level 1 (inside an area), Level 2 (between areas), L1/L2 (like an OSPF ABR)
+* Uses a **NET** address, e.g. `49.0001.0014.a909.5201.00`
+
+### EIGRP (Textbook only)
+* Cisco **proprietary**, "advanced distance vector" (mix of DV and LS)
+* Hellos, updates only on change, fast convergence, VLSM
+* Routers must use the **same AS number** to share routes
+* AD **90**, code **D**
+
+***
+
+### DHCP (Dynamic Host Configuration Protocol)
+**What a client needs:** IP address, subnet mask, default gateway, DNS server
+* DHCP assigns these automatically. A **DHCP server** assigns and tracks the addresses.
+
+**DORA:**
+1. **Discover** – client broadcasts "I need an IP!"
+2. **Offer** – server offers an IP
+3. **Request** – client asks to use that offer
+4. **Acknowledge** – server confirms the lease
+
+**Why 4 steps, not 2:**
+* There may be several DHCP servers → the client picks one offer
+* Without confirmation, an attacker could spoof many requests and use up every IP → **Denial of Service**
+
+**Leases:**
+* An IP is given only for a **lease time** and must be **renewed**
+* Static subnets (lab PCs) → long leases (hours or days) → less broadcast traffic
+* Dynamic subnets (Dining Hall Wi-Fi) → short leases (minutes) → IPs are freed quickly
+* **Renewing** – the client asks the same server to keep its IP
+* **Rebinding** – no answer from the original server → the client broadcasts to any DHCP server to keep the same IP
+
+**How to configure (Lab 10 Part 4):**
+* `ip dhcp excluded-address 192.168.10.1` → reserves the gateway IP
+* `ip dhcp pool Workstation_Network`
+* `network 192.168.10.0 255.255.255.0`
+* `default-router 192.168.10.1`
+* PC: **Desktop → IP Configuration → DHCP**
 
 ***
 
@@ -925,20 +1039,37 @@ I did not run into any problems during this lab.
 3. Check the VLANs the trunk should carry
 * Example: Switch1 **Gig0/1** ↔ Switch2 **Gig0/1** → Trunk with VLAN 10 and 20
 
-**Commands Used / Useful for Future Reference:**
-* `enable` – enters privileged EXEC mode
-* `configure terminal` – enters global configuration mode
-* `ip route [network] [mask] [next-hop]` – adds a static route
-* `show ip route` – displays the routing table
-* `router rip` – enables RIP
-* `version 2` – sets RIP to version 2
-* `network [network address]` – advertises a connected network in RIP
-* `router ospf [process ID]` – enables OSPF
-* `network [network] [wildcard] area [number]` – advertises a network in OSPF
-* `show ip ospf neighbor` – shows OSPF neighbors and their state
-* `show ip route ospf` – shows only OSPF routes
-* `show mac-address-table` – shows MAC addresses the switch learned and their ports
-* `ping [IP]` – tests connectivity
+***
+
+### Commands Used in My Labs
+* `enable` – privileged EXEC mode
+* `configure terminal` – global config mode
+* `ip route [network] [mask] [next-hop]` – static route
+* `show ip route` – routing table
+* `netstat -r` – routing table on a PC
+* `router rip` / `version 2` / `network [network]` – RIPv2
+* `router ospf [id]` / `network [network] [wildcard] area [#]` – OSPF
+* `show ip ospf neighbor` – OSPF neighbors
+* `show ip route ospf` – only OSPF routes
+* `show ip ospf [id]` – Router ID, areas, LSAs
+* `show mac-address-table` – switch MAC table
+* `ip dhcp pool` / `show ip dhcp pool` – DHCP
+* `ping [IP]` – connectivity
+
+### Textbook Commands (NOT used in my labs)
+* `ip route 0.0.0.0 0.0.0.0 [next-hop]` – default route/gateway of last resort
+* `route print` – same as `netstat -r` on a PC
+* `interface fa0/1` (`int fa0/1`) – enter an interface
+* `ip address [IP] [mask]` – set an interface IP from the CLI
+* `no shutdown` (`no shut`) – turn the interface on
+* `show ip interface brief` (`sh ip int brief`) – interface IP, status (up/down), protocol
+* `show ip route static` – only static routes
+* `show ip protocol` – which routing protocol is running, update timers, AD
+* `show running-config` (`sh run`) – current config (in RAM)
+* `show startup-config` (`sh start`) – saved config (NVRAM)
+* `copy running-config startup-config` (`copy run start`) – save config
+* `write memory` (`wr m`) – same as `copy run start`
+* `router eigrp [AS number]` – enables EIGRP
 
 ***
 
