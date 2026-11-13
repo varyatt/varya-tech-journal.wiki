@@ -840,28 +840,45 @@ I did not run into any problems during this lab.
 ***
 
 ### VLANs
+
 **Definition:**
-* A **VLAN** logically splits one physical switch into separate networks
-* Each VLAN = its own **broadcast domain** and its own **subnet**
+* A **VLAN (Virtual LAN)** is a group of devices that communicate **as if they were on the same wire**, even when they are on different LAN segments (or even in different buildings)
+* VLANs are based on **logical** connections, not physical ones, so they are very flexible
+* Devices can be grouped by **department** (Sales, Engineering), **location** (1st floor, 2nd floor), or **purpose** (office, VoIP phones)
+
+**VLANs and Broadcast Domains:**
+* Each VLAN = its own **broadcast domain** at Layer 2
+* A **broadcast domain** is the set of all devices that receive broadcast frames from any device in that set
+* Broadcast domains are normally bounded by **routers**, because routers do not forward broadcasts
+* Example: on one switch, ports 2–4 = **VLAN 2 (Sales)** and ports 6–8 = **VLAN 3 (Engineering)**. A Sales broadcast never reaches Engineering.
+
+**VLANs Span Switches:**
+* One VLAN can stretch across multiple switches
+* Example: Switch A and Switch B each have VLAN A and VLAN B stations. All VLAN A stations act as one LAN, even though they're on different switches.
+
+**Types of VLANs:**
+
+| Type | How devices are assigned |
+|---|---|
+| **Port-based** | By the switch port the device is plugged into |
+| **Tag-based** | By a VLAN ID tag added to the frame (**802.1Q**) |
+| **Protocol-based** | By the protocol being used; traffic that matches no VLAN is dropped |
+
+**VLAN Membership:**
+* **Static VLAN** – port-based; the admin assigns each port to a VLAN (what we did in Lab 11)
+* **Dynamic VLAN** – assigned by the device's **MAC address** or the **username** logged in, so the user keeps the same VLAN when they move
 
 **Benefits:**
-* Smaller broadcast domains → less traffic
-* Security by separating groups
-* Group users by department, not location
+* Smaller broadcast domains → less traffic and congestion
+* Security by logically separating groups
+* Flexible grouping by role, not location
 * Fewer switches needed
 
-**Example:** One switch with **VLAN 10 – Sales** and **VLAN 20 – HR**. A broadcast from a Sales PC only reaches other Sales PCs.
-
-**How to create VLANs (Lab 11):**
-1. Click the switch → **Config** tab
-2. Under **SWITCHING**, click **VLAN Database**
-3. Enter the **VLAN Number** and **VLAN Name** → click **Add**
-
-**Example:** VLAN Number `10`, Name `Sales` → **Add**; VLAN Number `20`, Name `HR` → **Add**
-
 ### VLANs and Layer 3
-* PCs in different VLANs **cannot talk without a router** or a multilayer switch
-* Each VLAN needs its own subnet and its own default gateway
+* Traffic **cannot pass directly** between VLANs, whether on the same switch or between two switches
+* To connect different VLANs you need a **router** or a **Layer 3 switch** (**inter-VLAN routing**)
+* Each VLAN is usually its own **IP subnet**, so all hosts in one subnet belong to the same VLAN
+* Example: Engineering, Marketing, and Accounting = 3 VLANs = 3 different subnets; traffic between them must be routed
 
 **How to set a gateway IP on a multilayer switch (Lab 10):**
 1. Click the multilayer switch → **Config** tab
@@ -870,32 +887,43 @@ I did not run into any problems during this lab.
 4. Enter the **IPv4 Address** and **Subnet Mask**
 5. Save: **Config → Settings → Save**
 
-**Example:**
-* Sales (VLAN 10) = `192.168.10.0/24`, gateway `192.168.10.1`
-* HR (VLAN 20) = `192.168.20.0/24`, gateway `192.168.20.1`
-* Sales PC → HR PC: the traffic goes to `192.168.10.1` first, then gets routed to HR
-
 ### Access vs. Trunk Ports
+* With VLANs, every switch port must be configured for the right VLAN
 
 | Access Port | Trunk Port |
 |---|---|
-| Carries **one** VLAN | Carries **many** VLANs |
-| Connects end devices (PCs) | Connects switch to switch |
+| For **end devices** (PCs, printers) | Connects **switches** (or switch to router) |
+| Only **one** VLAN | Carries **multiple** VLANs |
+| Frames are **untagged** (normal Ethernet) | Frames are **tagged** with the VLAN ID (**802.1Q**) |
 
-**How to set an Access port (Lab 11):**
-1. Switch → **Config** → under **INTERFACE**, click the port (e.g. **FastEthernet0/1**)
+* **VLAN tagging** lets one link carry frames from many VLANs. The switch at the other end reads the tag and delivers the frame to the right VLAN.
+* Both ends of a trunk must understand and agree on the tagging protocol (802.1Q)
+* **VLAN IDs must be consistent across switches** (VLAN 10 must be VLAN 10 on every switch)
+* Example: Blue PCs = **VLAN 10**, Red PCs = **VLAN 20** → their ports are **access** ports. The link between the two switches is a **trunk** carrying VLAN 10 and 20.
+
+**VTP (VLAN Trunking Protocol):**
+* Cisco's own protocol for sharing VLAN definitions
+* A VLAN is created once on a **VTP server** and copied automatically to all VTP-capable switches → less admin work
+
+### How to Configure VLANs in Packet Tracer (Lab 11)
+
+**Create VLANs:**
+1. Click the switch → **Config** tab
+2. Under **SWITCHING**, click **VLAN Database**
+3. Enter the **VLAN Number** and **VLAN Name** → **Add**
+* Example: `10` / `Blue` → **Add**; `20` / `Red` → **Add**
+
+**Set an Access port:**
+1. **Config** → under **INTERFACE**, click the port (e.g. **FastEthernet0/1**)
 2. Leave the mode as **Access**
 3. Choose the VLAN in the **VLAN** drop-down
+* Example: PC1 on **Fa0/1** → VLAN 10; PC2 on **Fa0/2** → VLAN 20
 
-**How to set a Trunk port (Lab 11):**
-1. Switch → **Config** → under **INTERFACE**, click the port (e.g. **GigabitEthernet0/1**)
+**Set a Trunk port:**
+1. **Config** → under **INTERFACE**, click the port (e.g. **GigabitEthernet0/1**)
 2. Change the mode to **Trunk**
 3. Check the VLANs the trunk should carry
-
-**Example:**
-* PC1 on **Fa0/1** → Access, **VLAN 10**
-* PC2 on **Fa0/2** → Access, **VLAN 20**
-* Switch1 **Gig0/1** ↔ Switch2 **Gig0/1** → Trunk, carrying **VLAN 10 and 20**
+* Example: Switch1 **Gig0/1** ↔ Switch2 **Gig0/1** → Trunk with VLAN 10 and 20
 
 **Commands Used / Useful for Future Reference:**
 * `enable` – enters privileged EXEC mode
