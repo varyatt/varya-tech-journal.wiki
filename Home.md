@@ -1140,3 +1140,409 @@ At first, the cable between the wired router and the wireless router showed red.
 1. Checked that the cable was plugged into the correct ports.
 2. Opened the Router's **Config** tab and checked **Port Status: On**.
 3. Clicked **Fast Forward Time** until the link turned green.
+
+***
+
+## NET-150 Final Exam Study Guide
+
+**Mind Map:** [NET-150 Final Exam Mind Map (Lucidchart)](https://lucid.app/lucidchart/945004eb-eb5d-4c5c-85a7-ac2c8c7f0b9d/view)
+
+### OSI Model – Layers 1-4
+
+| Layer | Name | Unit (PDU) | Address | Devices | Protocols / Examples |
+|---|---|---|---|---|---|
+| 4 | Transport | Segment | Port number | Firewall (L4) | TCP, UDP, ports 80/443 |
+| 3 | Network | Packet | IP address | Router, multilayer switch | IP, ICMP, RIPv2, OSPF |
+| 2 | Data Link | Frame | MAC address | Switch, wireless AP | Ethernet, 802.11, ARP |
+| 1 | Physical | Bits | None | Hub, cables, repeaters | Copper, fiber, radio waves |
+
+* ARP works between Layer 2 and 3 (it maps an IP to a MAC)
+* Layer 4 TCP = reliable, connection-oriented (3-way handshake); UDP = fast, no guarantee
+* Mnemonic bottom → top: *Please Do Not Throw Sausage Pizza Away*
+
+### Devices
+
+| Device | OSI Layer | Function | Configuration Needed |
+|---|---|---|---|
+| **Hub** | 1 | Repeats bits out **every** port; one collision domain, half-duplex | None (plug and play) |
+| **Switch** | 2 | Forwards frames by **MAC** address using a MAC/CAM table; each port = own collision domain, full-duplex; one broadcast domain (unless VLANs) | None for basic use; VLANs, access/trunk ports |
+| **Multilayer Switch** | 2 + 3 | Switch that can also **route** between subnets/VLANs; each routed port gets an IP | IP + subnet mask on each interface, **Port Status On**, save config |
+| **Router** | 3 | Forwards packets between **different networks** by destination IP using a routing table; stops broadcasts (each interface = own broadcast domain) | IP + mask on each interface, `no shutdown` / Port Status On, static or dynamic routes, save config |
+
+* Hub → "yells to everyone"; Switch → "delivers to the right desk"; Router → "post office between zip codes"
+* Interfaces on routers are **OFF by default** → turn them on!
+
+***
+
+### MAC Addresses
+
+* **48 bits / 6 bytes**, written as **12 hexadecimal digits** (0-9, A-F)
+* Formats: `BC-24-11-F7-19-84` (Windows), `bc:24:11:f7:19:84` (Linux), `bc24.11f7.1984` (Cisco)
+* Burned into the NIC → **physical, Layer 2** address
+* **First 24 bits (6 hex digits) = OUI** (Organizationally Unique Identifier) → identifies the **vendor/manufacturer**, assigned by the IEEE
+* **Last 24 bits (6 hex digits) = UID** (NIC-specific / device ID) → unique number assigned by the vendor
+* Example from Lab 1: `BC-24-11-F7-19-84`
+  * OUI = `BC-24-11` → look it up with an OUI/MAC vendor lookup tool (BC:24:11 = Proxmox, the VM platform)
+  * UID = `F7-19-84` → this specific interface
+* Broadcast MAC: `FF-FF-FF-FF-FF-FF`
+* Find it: `ipconfig /all` → **Physical Address** (Windows)
+
+### IPv4 Addresses
+* **32 bits**, written as **4 octets** in dotted decimal, each 0-255 → e.g. `192.168.1.10`
+* **Logical, Layer 3** address; stays the same end to end (MACs change at every hop)
+* Made of a **Network ID** + **Host ID**
+* Each octet in binary uses place values **128 64 32 16 8 4 2 1**
+  * Example: `192` = 128 + 64 = `11000000`
+
+**How to find the Network ID and Host ID:**
+* The **subnet mask** shows which bits are network (**1s**) and which are host (**0s**)
+* **AND** the IP with the mask → result = **Network ID**
+* Whatever is left under the 0s = **Host ID**
+* Example: `192.168.1.10 /24` (255.255.255.0)
+  * Network ID = `192.168.1.0`
+  * Host ID = `.10`
+  * Broadcast = `192.168.1.255`
+* Example: `10.10.5.70 /26` (255.255.255.192)
+  * Block size = 256 − 192 = 64 → subnets .0, .64, .128, .192
+  * 70 is between 64 and 128 → Network ID = `10.10.5.64`, Broadcast = `10.10.5.127`, hosts .65 – .126
+
+### Reserved / Private IP Ranges
+
+| Range | CIDR | Use |
+|---|---|---|
+| 10.0.0.0 – 10.255.255.255 | 10.0.0.0/8 | Private |
+| 172.16.0.0 – 172.31.255.255 | 172.16.0.0/12 | Private |
+| 192.168.0.0 – 192.168.255.255 | 192.168.0.0/16 | Private |
+| 127.0.0.0 – 127.255.255.255 | 127.0.0.0/8 | Loopback (127.0.0.1 = "myself") |
+| 169.254.0.0 – 169.254.255.255 | 169.254.0.0/16 | APIPA – self-assigned when DHCP fails |
+
+* Private IPs are **not routable on the Internet** → the router uses **NAT** (Network Address Translation) to translate them to a public IP
+* Seeing a **169.254.x.x** address = the PC couldn't reach a DHCP server
+
+### Subnet Mask Allocation / VLSM
+
+**Key formulas:**
+* Usable hosts = **2^(host bits) − 2**
+* Host bits = 32 − CIDR
+* Block size = **256 − the last non-255 octet** of the mask
+* Network address = first address of the block
+* Broadcast = next network address − 1
+* Usable range = network + 1 → broadcast − 1
+* Gateway = usually the **first usable** address
+
+**VLSM (Variable Length Subnet Masking):**
+* Each subnet gets a **different mask** sized to its needs → fewer wasted addresses
+* Steps:
+  1. List the subnets from **largest to smallest**
+  2. For each one, find the smallest power of 2 that fits (2^n) - (128 fits 100, which is 2^7, 32-7=/25)
+  3. Assign the first block starting at the network address
+  4. The next subnet starts right after the previous broadcast
+  5. Router-to-router links get **/30** (2 usable hosts)
+
+**VLSM Example:** `192.168.10.0/24` → 100 hosts, 50 hosts, 20 hosts, 2 router links
+
+| Subnet | Hosts Needed | CIDR / Mask | Network | Usable Range | Broadcast |
+|---|---|---|---|---|---|
+| A | 100 | /25 – 255.255.255.128 | 192.168.10.0 | .1 – .126 | 192.168.10.127 |
+| B | 50 | /26 – 255.255.255.192 | 192.168.10.128 | .129 – .190 | 192.168.10.191 |
+| C | 20 | /27 – 255.255.255.224 | 192.168.10.192 | .193 – .222 | 192.168.10.223 |
+| Link 1 | 2 | /30 – 255.255.255.252 | 192.168.10.224 | .225 – .226 | 192.168.10.227 |
+| Link 2 | 2 | /30 – 255.255.255.252 | 192.168.10.228 | .229 – .230 | 192.168.10.231 |
+
+**Better VLSM / CIDR Reference Table:**
+
+| CIDR | Subnet Mask | Wildcard Mask | Block Size | Total Addresses | Usable Hosts |
+|---|---|---|---|---|---|
+| /8 | 255.0.0.0 | 0.255.255.255 | 1 (1st octet) | 16,777,216 | 16,777,214 |
+| /16 | 255.255.0.0 | 0.0.255.255 | 1 (2nd octet) | 65,536 | 65,534 |
+| /17 | 255.255.128.0 | 0.0.127.255 | 128 (3rd octet) | 32,768 | 32,766 |
+| /18 | 255.255.192.0 | 0.0.63.255 | 64 (3rd octet) | 16,384 | 16,382 |
+| /19 | 255.255.224.0 | 0.0.31.255 | 32 (3rd octet) | 8,192 | 8,190 |
+| /20 | 255.255.240.0 | 0.0.15.255 | 16 (3rd octet) | 4,096 | 4,094 |
+| /21 | 255.255.248.0 | 0.0.7.255 | 8 (3rd octet) | 2,048 | 2,046 |
+| /22 | 255.255.252.0 | 0.0.3.255 | 4 (3rd octet) | 1,024 | 1,022 |
+| /23 | 255.255.254.0 | 0.0.1.255 | 2 (3rd octet) | 512 | 510 |
+| /24 | 255.255.255.0 | 0.0.0.255 | 1 (3rd octet) | 256 | 254 |
+| /25 | 255.255.255.128 | 0.0.0.127 | 128 (4th octet) | 128 | 126 |
+| /26 | 255.255.255.192 | 0.0.0.63 | 64 (4th octet) | 64 | 62 |
+| /27 | 255.255.255.224 | 0.0.0.31 | 32 (4th octet) | 32 | 30 |
+| /28 | 255.255.255.240 | 0.0.0.15 | 16 (4th octet) | 16 | 14 |
+| /29 | 255.255.255.248 | 0.0.0.7 | 8 (4th octet) | 8 | 6 |
+| /30 | 255.255.255.252 | 0.0.0.3 | 4 (4th octet) | 4 | 2 |
+| /31 | 255.255.255.254 | 0.0.0.1 | 2 (4th octet) | 2 | 2 (point-to-point only) |
+| /32 | 255.255.255.255 | 0.0.0.0 | 1 (4th octet) | 1 | 1 (single host) |
+
+**Quick Pick – "I need X hosts":**
+
+| Hosts Needed | Use |
+|---|---|
+| 2 | /30 |
+| 3 – 6 | /29 |
+| 7 – 14 | /28 |
+| 15 – 30 | /27 |
+| 31 – 62 | /26 |
+| 63 – 126 | /25 |
+| 127 – 254 | /24 |
+| 255 – 510 | /23 |
+| 511 – 1,022 | /22 |
+| 1,023 – 2,046 | /21 |
+
+### Wildcard Mask
+
+* The **inverse** of the subnet mask → **0 = must match**, **1 (255) = don't care**
+* Formula: **255.255.255.255 − subnet mask**
+  * 255.255.255.0 → `0.0.0.255`
+  * 255.255.255.192 → `0.0.0.63`(255-192)
+  * 255.255.255.252 → `0.0.0.3`
+* Used in **OSPF** `network` commands 
+* `0.0.0.0` = match one exact IP; `0.255.255.255` = match every 10.x.x.x address
+* Example: `network 192.168.10.0 0.0.0.255 area 0`
+
+***
+
+### Switches and Routers
+
+### Network Topologies
+
+| Topology | Description | Pros / Cons |
+|---|---|---|
+| **Bus** | All devices on one shared cable | Cheap; one break takes down the network |
+| **Ring** | Devices in a loop, pass a token | Predictable; one failure can break the ring |
+| **Star** | All devices connect to a central switch/hub | **Most common**; central device = single point of failure |
+| **Mesh** | Every device connects to every other | Very redundant; expensive, lots of cables |
+| **Star-Mesh Hybrid** | End devices in a star, backbone meshed | Common in enterprise networks |
+
+### MAC Address Tables (Switch)
+
+* Also called **CAM table** / switching table → **Layer 2**
+* Maps **MAC address → switch port**
+* Built by **learning the SOURCE MAC** of every frame that arrives on a port
+* Destination known → forward out that one port
+* Destination unknown or broadcast → **flood** out all ports (except the one it came in on)
+* Entries age out after ~**5 minutes** with no traffic
+* Command: `show mac-address-table`
+
+### Routing Tables (Router)
+
+* **Layer 3** → maps **destination network → next hop / exit interface**
+* Minimum fields: **Network address, Subnet mask, Next hop, Interface**
+* May also have: route code, [AD/metric], hop count
+* Codes: **C** connected, **L** local, **S** static, **R** RIP, **O** OSPF, **D** EIGRP
+* Example: `S 192.168.30.0/24 [1/0] via 10.10.20.2`
+* Unknown destination → use **default route** or **drop** the packet
+* Commands: `show ip route` (router), `netstat -r` / `route print` (PC)
+
+| | Switching (MAC) Table | Routing Table |
+|---|---|---|
+| Layer | 2 | 3 |
+| Looks at | Destination MAC | Destination IP (Network ID) |
+| Maps | MAC → port | Network → next hop / interface |
+| Unknown dest | Floods | Default route or drops |
+
+### Default Gateway
+
+* The **router interface IP** a host sends traffic to when the destination is on a **different network**
+* Must be in the **same subnet** as the host
+* Host ANDs its mask with the destination IP → same network = deliver locally, different = send to gateway
+* Set manually or given by **DHCP**
+* Router equivalent = **default route / gateway of last resort**: `ip route 0.0.0.0 0.0.0.0 [next-hop]`
+* Wrong/missing gateway = can ping local devices but **nothing outside the subnet**
+
+### Static vs Dynamic Routing
+
+| Static | Dynamic |
+|---|---|
+| Typed in manually by the admin | Learned automatically from neighbor routers |
+| `ip route [network] [mask] [next-hop]` | `router rip` / `router ospf 1` |
+| AD = 1 (most trusted after connected) | RIP AD 120, OSPF AD 110 |
+| No overhead, secure, predictable | Uses bandwidth + CPU |
+| Doesn't adapt to failures | Reroutes around failures automatically |
+| Doesn't scale | Scales to large networks |
+| Good for small networks, stub networks, default route to ISP | Good for medium/large networks |
+
+* Static routing is **bidirectional** → you must add a route **back** on the other router
+* Next-hop IP must be on a network **shared** by both routers
+* Only add routes for networks the router is **NOT** directly connected to
+
+### Wireless Routing
+
+* A **wireless router** (home/SOHO) = **router + switch + access point + DHCP server** in one box
+* **Internet (WAN) port** → connects to the ISP / outside router (public side)
+* **LAN side + Wi-Fi** → private network (e.g. 192.168.0.0/24)
+* Performs **NAT** between private LAN and public Internet
+* Configured through the **GUI** tab in Packet Tracer (Internet Setup, Network Setup, Wireless, Wireless Security)
+
+### VLANs
+
+* **VLAN (Virtual LAN)** = logically splits one switch (or many switches) into separate networks
+* Each VLAN = its **own broadcast domain** and usually its **own subnet**
+* Group by department, floor, or purpose, not by physical location
+* Traffic **can't** pass between VLANs without a **router or Layer 3 switch** (inter-VLAN routing)
+* **Access port** → connects an **end device**, belongs to **one** VLAN, frames untagged
+* **Trunk port** → connects **switch to switch** (or switch to router), carries **many** VLANs, frames **tagged** with the VLAN ID (**802.1Q**)
+* VLAN IDs must be **consistent** on every switch (VLAN 10 = VLAN 10 everywhere)
+* Benefits: smaller broadcast domains, security, flexibility, fewer switches
+
+### Wireless Networking Terms
+
+* **802.11** = the IEEE Wi-Fi standard (defines Layer 1 PHY + Layer 2 MAC)
+* **SSID (Service Set Identifier)** → the **name** of the wireless network (e.g. "ChampStudent")
+  * The AP uses it to decide if a client can join → joining = **association**
+  * SSIDs are like **VLANs for wireless**
+  * SSID broadcast **disabled** = hidden network, must type the name manually
+* **Access Point (AP)** → transceiver that connects wireless clients to the **wired** network
+  * Fat/standalone AP (configured individually), Thin/controller-based AP, cluster, cloud/controller-less (Meraki)
+* **Channel** → the radio frequency slice the AP uses
+  * **2.4 GHz**: 11 channels, 20 MHz wide, spaced 5 MHz apart → they **overlap**, only **1, 6, 11** don't overlap
+  * **5 GHz**: many more non-overlapping channels, faster but shorter range
+  * Neighboring APs should use different channels → **site surveys** help pick channels/placement
+* **WPA2 (Wi-Fi Protected Access 2)** → provides **authentication + encryption** (AES)
+  * **WPA2-Personal (PSK)** → one shared password (café Wi-Fi)
+  * **WPA2-Enterprise** → individual username/password through the organization's directory (Champlain)
+* **DHCP** → automatically gives wireless clients an IP, mask, gateway and DNS
+* Wireless management: **Authentication** (who are you), **Association** (allocate resources), **Data Delivery**, **Privacy** (encryption)
+* Standards: Wi-Fi 4 = 802.11n, Wi-Fi 5 = 802.11ac, Wi-Fi 6 = 802.11ax
+
+***
+
+### Commands
+
+### ipconfig / ipconfig /all
+
+* **Function:** shows the PC's IP configuration (Windows)
+* `ipconfig` → **IPv4 address, subnet mask, default gateway**
+* `ipconfig /all` → everything above **plus** host name, **Physical (MAC) address**, **DHCP enabled**, **DHCP server**, **DNS servers**, lease obtained/expires
+
+### ping
+
+* **Function:** tests **connectivity** to another host using **ICMP Echo Request → Echo Reply** (Layer 3)
+* Windows sends **4** packets by default 
+* First ping may time out while **ARP** resolves the MAC
+
+### tracert
+
+* **Function:** shows **every router (hop)** between you and a destination 
+* Works by sending packets with **TTL = 1, 2, 3...**; each router that drops a packet at TTL 0 sends back **ICMP Time Exceeded** with its IP
+* 3 probes per hop → 3 times in ms
+* `*` = that router didn't reply (often a firewall), not always a problem
+* Great for the **follow-the-path** troubleshooting approach
+
+### nslookup
+
+* **Function:** queries **DNS** → finds the **IP address of a domain name** (or the name of an IP)
+* First shows **which DNS server** answered, then the result
+* **Non-authoritative answer** = came from a DNS server's cache, not the domain's own server
+* Can return **multiple addresses** 
+* Example: `nslookup champlain.edu`, `nslookup 8.8.8.8`
+
+***
+
+### Protocols
+
+| Protocol | OSI Layer | Port / Transport | Purpose |
+|---|---|---|---|
+| **ICMP** | 3 | None (inside IP) | Error + diagnostic messages (ping, tracert) |
+| **ARP** | 2/3 | None | Finds the MAC address for a known IP |
+| **DHCP** | 7 | UDP 67 (server) / 68 (client) | Auto-assigns IP config |
+| **HTTP** | 7 | TCP 80 (HTTPS = 443) | Transfers web pages |
+| **RIPv2** | 3 (runs over UDP 520) | Multicast 224.0.0.9 | Distance-vector routing protocol, old|
+| **OSPF** | 3 | IP protocol 89 | Link-state routing protocol |
+
+### ICMP (Internet Control Message Protocol)
+
+* Layer 3 helper protocol for **errors and diagnostics**
+* **Echo Request / Echo Reply** → `ping`
+* **Time Exceeded** (TTL hit 0) → `tracert`
+* **Destination Unreachable** → no route to the network/host
+* Wireshark filter: `icmp`
+
+### ARP (Address Resolution Protocol)
+
+* Maps **IP → MAC** on the **local** network
+* Steps:
+  1. Host knows the destination IP but not the MAC
+  2. Sends an **ARP Request** as a **broadcast** (FF-FF-FF-FF-FF-FF): "Who has 10.0.17.2?"
+  3. Owner sends an **ARP Reply** as **unicast** with its MAC
+  4. Result saved in the **ARP cache**
+* For remote destinations, the host ARPs for the **default gateway's** MAC
+* ARP never crosses a router
+* Commands: `arp -a` (view), `arp -d` (clear), `clear arp-cache` (Cisco)
+
+### DHCP (Dynamic Host Configuration Protocol)
+
+* Automatically gives a client: **IP address, subnet mask, default gateway, DNS server**
+* **DORA:**
+  1. **Discover** – client broadcasts "I need an IP!"
+  2. **Offer** – server offers an IP
+  3. **Request** – client asks to use that offer
+  4. **Acknowledge** – server confirms the lease
+* Why 4 steps: multiple servers may offer; prevents an attacker from using up every IP (**DoS**)
+* **Lease time** – short for busy Wi-Fi (minutes), long for lab PCs (hours/days)
+* **Renewing** – ask the same server to keep the IP; **Rebinding** – broadcast to any server if the original doesn't answer
+
+### HTTP (Hypertext Transfer Protocol)
+
+* **Layer 7**, uses **TCP port 80**; **HTTPS** = encrypted, **TCP 443**
+* Client (browser) sends a **request** (GET), server sends a **response** (200 OK, 404 Not Found)
+* HTTP is **plain text** → a sniffer can read it (Lab 10 Part 4); HTTPS protects **confidentiality**
+* Packet Tracer: laptop **Desktop → Web Browser → server IP**
+
+### RIPv2 (Routing Information Protocol v2) - layer 7
+
+* **Distance-vector IGP**, open standard
+* Metric = **hop count**, max **15** (16 = unreachable)
+* Sends the **full routing table every 30 seconds** → slow convergence, noisy
+* v2 adds **VLSM/CIDR support**, **authentication**, **multicast** (v1 = classful, broadcasts)
+* AD(administrative disctance) **120**, code **R**
+* Config:
+  * `router rip`
+  * `version 2`
+  * `network [directly connected network]` (for each one)
+
+### OSPF (Open Shortest Path First) - layer 3
+
+* **Link-state IGP**, open standard, most popular IGP
+* Metric = **cost** (based on **bandwidth**)
+* **Hello** packets find neighbors; **LSAs** build a full map (LSDB); **Dijkstra/SPF** picks the best path
+* Updates only **when something changes** → fast convergence
+* **Area 0** = backbone; all areas connect to it
+* AD **110**, code **O**
+* Config:
+  * `router ospf 1`
+  * `network [network] [wildcard] area 0`
+  * Verify: `show ip ospf neighbor`, `show ip route ospf`
+
+| | RIPv2 | OSPF |
+|---|---|---|
+| Type | Distance vector | Link state |
+| Metric | Hop count (max 15) | Cost (bandwidth) |
+| Updates | Whole table every 30 s | Only on change + Hellos |
+| Convergence | Slow | Fast |
+| AD | 120 | 110 |
+| Best for | Small networks | Large networks |
+
+### IGP vs EGP
+
+* **IGP (Interior Gateway Protocol)** → routing **inside one organization**
+  * RIPv2, OSPF
+* **EGP (Exterior Gateway Protocol)** → routing **between organizations / ISPs**
+  * **BGP** (Border Gateway Protocol) = the protocol of the Internet
+* Why EGP: scaling, hierarchy, limit the scope of failures, administrative boundaries, **policy** (control which prefixes are reachable), connect multiple IGPs
+
+### Administrative Distance (lower = more trusted)
+
+| Source | AD |
+|---|---|
+| Connected | 0 |
+| Static | 1 |
+| EIGRP | 90 |
+| OSPF | 110 |
+| RIP | 120 |
+
+***
+
+
+
+
+
+
