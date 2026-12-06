@@ -1541,8 +1541,145 @@ At first, the cable between the wired router and the wireless router showed red.
 
 ***
 
+### Security
 
+### CIA Foundations
+* **Confidentiality** → only authorized people can read data
+  * Threat: eavesdropping/sniffing
+  * Protection: **encryption** (HTTPS, WPA2, IPsec, VPN), physical security of links
+* **Integrity** → data isn't changed without authorization
+  * Threat: tampering, man-in-the-middle
+  * Protection: hashing, digital signatures, access control
+* **Availability** → systems stay online and reachable
+  * Threat: **DoS / DDoS** (resource exhaustion, bandwidth exhaustion, spoofing, amplification like DNS/NTP)
+  * Protection: redundancy, firewalls, correctly configured services, anomaly-based IPS
 
+**Network defense techniques:** Access control (routers, ACLs, NAT), Firewalls, IDS, IPS, VPN, secure wireless
 
+### Firewall
 
+* Device/software that **allows or blocks** traffic in and out of a network based on a **ruleset**
+* **Layer 4 firewall** → rules based on **IP addresses (L3)** + **port numbers (L4)**
+  * e.g. *Allow any → 129.170.20.101 on port 80*, *Deny any → 129.170.15.0/24 on port 3389*
+* **Layer 7 / application firewall (next-gen)** → inspects the **whole packet including data**
+  * Can block by **application, URL, user** regardless of port (e.g. allow HTTP but block Facebook)
+  * Example: Palo Alto
+* **ACLs** on routers can also drop certain traffic (spoofed addresses, protocols)
+* **NAT** hides private internal addresses
+
+### IDS vs IPS
+| IDS (Intrusion Detection System) | IPS (Intrusion Prevention System) |
+|---|---|
+| **Monitors** traffic for attack patterns | Same monitoring **plus** can act |
+| **Generates alerts** to admins | **Blocks / drops** malicious traffic |
+| Passive (sits on the side, copy of traffic) | Active / inline (traffic flows through it) |
+| Detect only | Detect + prevent |
+
+**Types of detection:**
+* **Signature-based** → looks for **known-bad** patterns (exploits, malware); needs updated signatures
+* **Reputation-based** → blocks known-bad **IPs and domains** from frequently updated lists
+* **Anomaly-based** → learns normal **traffic flows** and flags abnormal behavior (port scans, spam engines, DoS); e.g. Stealthwatch
+
+***
+
+### Packet Tracer
+
+### Cables – Which One to Use
+
+| Connection | Cable | Ports |
+|---|---|---|
+| PC → Switch | **Copper Straight-Through** | FastEthernet0 → Fa0/x |
+| Switch → Router | **Copper Straight-Through** | Gig0/x → Gig0/0 or Fa0/0 |
+| Router → Router | **Copper Cross-Over** (Ethernet) or **Serial DCE/DTE** | Gig/Fa ↔ Gig/Fa or Se ↔ Se |
+| Switch → Switch | **Copper Cross-Over** (trunk) | Gig0/1 ↔ Gig0/1 |
+| PC → Router (direct) | **Copper Cross-Over** | |
+| Router → Wireless Router Internet port | Copper Cross-Over (as in Lab 12) or Straight-Through | Fa0/0 → Internet |
+
+* Rule of thumb: **different** device types → straight-through; **same** type → cross-over
+
+### Configure Router Interfaces
+
+**Config tab:**
+1. Click the router → **Config** tab → **INTERFACE** → select the port (e.g. GigabitEthernet0/0)
+2. Check **Port Status: On**
+3. Enter **IPv4 Address** + **Subnet Mask**
+4. Repeat for each interface (each one = a different network)
+5. **Settings → Save** (so it survives a reboot)
+* If the router needs more ports: **Physical** tab → power off → add module (e.g. T-ROUTER-NM-1CFEPT-ROUTER-NM-1CFE) → power on
+
+### Configure PCs / Host Devices
+
+1. Click the PC →  **Config → FastEthernet0** or **Desktop → IP Configuration**
+2. Choose **Static** (or **DHCP** if a DHCP server/pool exists)
+3. Enter **IP Address**, **Subnet Mask**, **Default Gateway** (= router interface IP in the same subnet)
+4. DNS server only if needed
+* Check with `ipconfig` in **Desktop → Command Prompt**
+
+### PDU vs Ping
+
+| Simple PDU | ping |
+|---|---|
+| Tool: **envelope icon** → click source → click destination | Command typed in the PC's **Command Prompt** |
+| Sends **one** ICMP packet | Sends **4** echo requests |
+| Result shows in the **PDU List** as **Successful / Failed** | Shows replies, time, TTL, % loss |
+| Quick test between any two devices; easy to watch in **Simulation mode** | More detail; same as on a real computer |
+| Fire again by double-clicking; **Delete** clears the list | Repeat by retyping |
+
+* Both use **ICMP**; the first attempt may fail while **ARP** resolves MACs → try again
+
+### Configure Switch Ports with VLANs
+
+1. Switch → **Config** → **SWITCHING → VLAN Database** → enter **VLAN Number + Name** → **Add**
+2. **Access port:** INTERFACE → port (Fa0/1) → mode **Access** → choose the **VLAN** → for end devices
+3. **Trunk port:** INTERFACE → port (Gig0/1) → mode **Trunk** → check the VLANs to carry → for switch-to-switch links
+4. Do the same VLAN numbers on **every** switch
+
+* PCs in the **same VLAN** (and same subnet) can ping each other, even across switches if the trunk carries that VLAN
+* PCs in **different VLANs** can't ping without a router / Layer 3 switch
+
+### Configure a Wireless Router and Join a Laptop
+
+**Wireless router:**
+1. **Setup → Internet Setup** → Static IP → Internet IP, mask, default gateway
+2. **Network Setup** → Router IP + mask → **DHCP Server: Enabled** → **Save Settings**
+3. **Wireless** → Network Mode (e.g. Wireless-N Only) → **SSID** → SSID Broadcast (Enabled/Disabled) → Save
+4. **Wireless Security** → **WPA2 Personal** → **Passphrase** → Save
+
+**Laptop:**
+1. (If needed) Physical tab → power off → swap the wired NIC for a **wireless NIC** → power on
+2. **Desktop → PC Wireless → Profiles → New**
+3. **Advanced Setup** → Infrastructure Mode → enter the **SSID**
+4. **Obtain network settings automatically (DHCP)**
+5. Security **WPA2-Personal** → enter the **passphrase**
+6. **Save → Connect to Network**
+7. Verify: **Link Information** shows the IP from DHCP; ping / browse to the server
+
+### Troubleshooting Methodology
+
+**Troubleshooting process:**
+1. **Gather** information (what's working, what's not, what changed)
+2. **Analyze** the information
+3. **Eliminate** possible causes
+4. **Form a hypothesis** (most likely cause)
+5. **Test** the hypothesis (easiest / most likely first)
+6. **Solve** the problem (and document it!)
+
+**6 Troubleshooting Approaches:**
+* **Top-down** → start at **Layer 7** and work down; find the highest layer that still works
+  * Other pages on the server? → port 80 open? → ping server? → ping router? → cable?
+* **Bottom-up** → start at **Layer 1** (cable, link lights) and work up
+* **Divide and conquer** → start in the **middle** (e.g. ping the router) to split the problem in half, then use another approach
+* **Follow the path** → test **each hop** from source to destination (`tracert`)
+* **Spot the differences** → compare a **working** vs **non-working** device's config (`show running-config`), versions, hardware
+* **Move the problem** → **swap** a component (cable, switch port, AP/SSID, ISP) and see if the problem moves with it
+
+**Common Packet Tracer problems checklist:**
+* Red link → wrong cable type, wrong port, or **interface not turned on**
+* Can ping local but not remote → **wrong/missing default gateway** or **missing route** (remember routes back!)
+* Wrong subnet mask → hosts think they're on different networks
+* VLAN mismatch / port not trunked → same subnet but no ping
+* Config gone after reboot → forgot to **Save**
+* First ping fails → ARP, try again
+
+***
 
