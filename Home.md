@@ -1681,5 +1681,31 @@ At first, the cable between the wired router and the wireless router showed red.
 * Config gone after reboot → forgot to **Save**
 * First ping fails → ARP, try again
 
+### Powers of 2 – Subnetting Reference
+
+* **n = host bits**, CIDR prefix = **32 − n**
+* Total addresses = **2^n**, usable hosts = **2^n − 2** (minus network + broadcast)
+
+| n (host bits) | 2^n (total addresses) | Usable Hosts (2^n − 2) | Prefix |
+|---|---|---|---|
+| 0 | 1 | 1 (single host) | /32 |
+| 1 | 2 | 2 (point-to-point only) | /31 |
+| 2 | 4 | 2 | /30 |
+| 3 | 8 | 6 | /29 |
+| 4 | 16 | 14 | /28 |
+| 5 | 32 | 30 | /27 |
+| 6 | 64 | 62 | /26 |
+| 7 | 128 | 126 | /25 |
+| 8 | 256 | 254 | /24 |
+| 9 | 512 | 510 | /23 |
+| 10 | 1,024 | 1,022 | /22 |
+| 11 | 2,048 | 2,046 | /21 |
+| 12 | 4,096 | 4,094 | /20 |
+| 13 | 8,192 | 8,190 | /19 |
+| 14 | 16,384 | 16,382 | /18 |
+| 15 | 32,768 | 32,766 | /17 |
+| 16 | 65,536 | 65,534 | /16 |
+| 24 | 16,777,216 | 16,777,214 | /8 |
+
 ***
 
