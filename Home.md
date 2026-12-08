@@ -1707,5 +1707,117 @@ At first, the cable between the wired router and the wireless router showed red.
 | 16 | 65,536 | 65,534 | /16 |
 | 24 | 16,777,216 | 16,777,214 | /8 |
 
+**Device Addresses (all masks 255.255.255.0):**
+
+| Device | Interface | IP | Gateway |
+|---|---|---|---|
+| R1 | G0/0 | 192.168.1.1 | – |
+| R1 | G0/1 | 10.0.0.1 | – |
+| R2 | G0/0 | 192.168.2.1 | – |
+| R2 | G0/1 | 10.0.0.2 | – |
+| R2 | G0/2 | 10.0.1.1 | – |
+| PC-A1 | Fa0 | 192.168.1.10 | 192.168.1.1 |
+| PC-A2 | Fa0 | DHCP | DHCP |
+| PC-B1 | Fa0 | 192.168.2.10 | 192.168.2.1 |
+| Server | Fa0 | 192.168.2.100 | 192.168.2.1 |
+| Wireless Router | Internet | 10.0.1.2 | 10.0.1.1 |
+| Wireless Router | LAN | 192.168.0.1 | – |
+
+* Gateway = the router interface in the **same network** as the PC
+
+**Cables:**
+* PC → Switch, Switch → Router → **Copper Straight-Through**
+* Router ↔ Router, Router → Wireless Router Internet port → **Copper Cross-Over**
+
+**Static Routes:**
+
+R1(config)#ip route 192.168.2.0 255.255.255.0 10.0.0.2
+R2(config)#ip route 192.168.1.0 255.255.255.0 10.0.0.1
+
+* Only for networks the router is **not** directly connected to
+* A route is needed in **both directions**
+* Remove: put `no` in front of the same command
+* Verify: `show ip route` → **S**
+
+**OSPF:**
+
+R1(config)#router ospf 1
+R1(config-router)#network 192.168.1.0 0.0.0.255 area 0
+R1(config-router)#network 10.0.0.0 0.0.0.255 area 0
+
+R2(config)#router ospf 1
+R2(config-router)#network 192.168.2.0 0.0.0.255 area 0
+R2(config-router)#network 10.0.0.0 0.0.0.255 area 0
+
+* OSPF uses a **wildcard mask** (/24 → 0.0.0.255), not a subnet mask
+* Static routes must be removed first, otherwise **S (AD 1)** beats **O (AD 110)**
+* Verify: `show ip ospf neighbor` → **FULL**; `show ip route` → **O 192.168.2.0/24 [110/2] via 10.0.0.2**
+
+**RIPv2:**
+
+R1(config)#router rip
+R1(config-router)#version 2
+R1(config-router)#network 192.168.1.0
+R1(config-router)#network 10.0.0.0
+
+R2(config)#router rip
+R2(config-router)#version 2
+R2(config-router)#network 192.168.2.0
+R2(config-router)#network 10.0.0.0
+
+* List every **directly connected** network, no mask needed
+* Remove OSPF first (`no router ospf 1`), because **OSPF AD 110 < RIP AD 120**
+* Verify: `show ip route` → **R [120/1]**
+
+**DHCP on R1 (for LAN A):**
+
+R1(config)#ip dhcp excluded-address 192.168.1.1 192.168.1.20
+R1(config)#ip dhcp pool LAN-A
+R1(dhcp-config)#network 192.168.1.0 255.255.255.0
+R1(dhcp-config)#default-router 192.168.1.1
+
+* Verify: `show ip dhcp pool`, `show ip dhcp binding`; on the PC run `ipconfig /all`
+* PC-A2 should get an address from **.21** and up
+
+| | Cisco Router | Wireless Router |
+|---|---|---|
+| Where | CLI | GUI → Setup → Network Setup |
+| Turn on | `ip dhcp pool` + `network` + `default-router` | **DHCP Server: Enabled** |
+| Exclude | `ip dhcp excluded-address` | **Start IP Address** |
+
+**VLANs (Config tab):**
+
+| PC | Switch / Port | VLAN | IP /24 |
+|---|---|---|---|
+| PC-V1 | SW-V1 Fa0/1 | 10 Blue | 192.168.10.11 |
+| PC-V2 | SW-V1 Fa0/2 | 20 Red | 192.168.20.21 |
+| PC-V3 | SW-V2 Fa0/1 | 10 Blue | 192.168.10.13 |
+| PC-V4 | SW-V2 Fa0/2 | 20 Red | 192.168.20.22 |
+
+1. On **both** switches: **Config → SWITCHING → VLAN Database** → add 10 Blue and 20 Red
+2. Fa0/1 and Fa0/2 → mode **Access** → choose the VLAN
+3. G0/1 on both switches → mode **Trunk** (Cross-Over cable between them)
+* PC-V1 → PC-V3 works (same VLAN across the trunk)
+* PC-V1 → PC-V2 fails (different VLANs, no router)э
+
+**Wireless (GUI tab):**
+1. **Setup** → Internet: Static IP 10.0.1.2, gateway 10.0.1.1
+2. **Network Setup** → Router IP 192.168.0.1, **DHCP Enabled** → Save Settings
+3. **Wireless** → SSID `NET150-Lab` → Save Settings
+4. **Wireless Security** → **WPA2 Personal**, **AES**, passphrase → Save Settings
+
+**Laptop:**
+1. **Physical** → power off → insert **WPC300N** → power on
+2. **Desktop → PC Wireless → Profiles → New**
+3. Enter the SSID → **DHCP** → **WPA2-Personal** → passphrase → **Save → Connect**
+
+**Verification:**
+* `show ip interface brief` – interfaces up/up
+* `show ip route` – C, L, S, O, R routes
+* `show running-config` – full config (press **Space** at `--More--` to continue)
+* `copy running-config startup-config` – save
+* `tracert 192.168.2.100` from PC-A1 → **3 hops**: 192.168.1.1 (R1) → 10.0.0.2 (R2) → 192.168.2.100 (Server)
+  * Each router replies from the interface the packet **arrived on**
+
 ***
 
